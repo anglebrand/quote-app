@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>仰角視覺整合｜線上估價單</title>
+<title>仰角視覺整合 報價單系統｜僅供內部使用</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -76,6 +76,7 @@ select.st-sel.s-作廢{background-color:#eee;color:#999}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px 22px}
 .topbar .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.03em}
 .topbar .brand img{height:24px}
+.internal{display:inline-block;font-size:11px;font-weight:500;color:var(--red);background:#fdf1f1;border:1px solid #f0c4c6;border-radius:4px;padding:1px 6px;letter-spacing:.05em;vertical-align:middle;white-space:nowrap}
 .topbar nav{display:flex;gap:4px}
 .topbar nav a{text-decoration:none;color:var(--mute);padding:6px 12px;border-radius:7px}
 .topbar nav a.on,.topbar nav a:hover{color:var(--ink);background:#f1efea}
@@ -205,7 +206,7 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
 <div id="login" hidden>
   <div class="login-box">
     <img alt="" class="logo-img">
-    <h1>線上估價單</h1>
+    <h1>仰角視覺整合 報價單系統 <span class="internal">僅供內部使用</span></h1>
     <div class="hint" style="margin-bottom:18px">資料存放於 GitHub 私人倉庫，只有被授權的 GitHub 帳號能開啟與閱覽。</div>
     <button class="btn primary" id="lgGh" style="width:100%;padding:11px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>用 GitHub 登入</button>
     <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:10px 0 2px"><input type="checkbox" id="lgRemember" checked style="width:auto"> 在這台裝置記住我（公用電腦請取消勾選）</label>
@@ -226,7 +227,7 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
 <!-- ============ 主程式 ============ -->
 <div id="app" hidden>
   <header class="topbar">
-    <div class="brand"><img alt="" class="logo-img"><span>估價單</span></div>
+    <div class="brand"><img alt="" class="logo-img"><span>仰角視覺整合 報價單系統</span><span class="internal">僅供內部使用</span></div>
     <nav>
       <a href="#/list" data-nav="list">報價單列表</a>
       <a href="#/new" data-nav="new">＋ 新增報價</a>

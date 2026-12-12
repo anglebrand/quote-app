@@ -265,7 +265,7 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
           <option value="part">部分收款</option>
           <option value="overdue">開票逾 30 天未收齊</option>
           <option value="paid">已收齊</option>
-          <option value="none">不開發票</option>
+          <option value="none">已結不開發票</option>
         </select></label>
         <label>排序<select id="fSort">
           <option value="date-desc">報價日期 新→舊</option>
@@ -524,7 +524,7 @@ function billCalc(q){
   const recv = b.receivable!=='' && b.receivable!=null ? Number(b.receivable)||0 : autoRecv;
   const paid = Math.round(b.payments.reduce((s,p)=>s+(Number(parseNum(p.amount))||0),0)*100)/100;
   const due = Math.max(0, Math.round((recv-paid)*100)/100);
-  const inv = b.invoiceMode==='none' ? '不開發票' : b.invoiceNo ? '已開票' : '未開票';
+  const inv = b.invoiceMode==='none' ? '已結不開發票' : b.invoiceNo ? '已開票' : '未開票';
   const pay = recv>0 && paid>=recv ? '已收齊' : paid>0 ? '部分收款' : '未收款';
   const lastPay = b.payments.map(p=>p.date).filter(Boolean).sort().pop()||'';
   return {b, t, autoRecv, recv, paid, due, inv, pay, lastPay};
@@ -818,7 +818,7 @@ function buildFilterOptions(){
 }
 const eRecv = e => e.recv ?? e.total;
 const ePay = e => e.pay || '未收款';
-const eInv = e => e.inv || (e.invoiceMode==='none'?'不開發票':e.invoiceNo?'已開票':'未開票');
+const eInv = e => e.invoiceMode==='none' ? '已結不開發票' : e.invoiceNo ? '已開票' : '未開票';
 function billMatch(e,fb){
   if(!BILL_STAGE.includes(e.status)) return false;
   const inv=eInv(e), pay=ePay(e);
@@ -828,13 +828,13 @@ function billMatch(e,fb){
   if(fb==='part') return pay==='部分收款';
   if(fb==='overdue') return inv==='已開票' && pay!=='已收齊' && e.invoiceDate && e.invoiceDate < addDays(todayStr(),-30);
   if(fb==='paid') return pay==='已收齊';
-  if(fb==='none') return inv==='不開發票';
+  if(fb==='none') return inv==='已結不開發票';
   return true;
 }
 function billCell(e){
   if(!BILL_STAGE.includes(e.status)) return '<span style="color:#ccc">—</span>';
   const inv=eInv(e), pay=ePay(e), recv=eRecv(e), due=e.due ?? recv;
-  const invHtml = inv==='不開發票' ? '<span class="badge">不開發票</span>'
+  const invHtml = inv==='已結不開發票' ? '<span class="badge">已結不開發票</span>'
     : inv==='已開票' ? `<span class="inv-no" title="開立日期 ${esc(fmtDate(e.invoiceDate))}">🧾 ${esc(e.invoiceNo)}</span>`
     : canWrite ? `<input class="inv-in" data-id="${esc(e.id)}" placeholder="貼上發票號碼" maxlength="14" title="貼上後按 Enter">` : '<span class="badge b-noinv">未開票</span>';
   const cls={'已收齊':'b-paid','部分收款':'b-part','未收款':'b-unpaid'}[pay];

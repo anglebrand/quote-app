@@ -51,6 +51,14 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;font-size:14px;colo
 .badge.s-未成交{background:#f6e6e6;color:#a33}
 .badge.s-作廢{background:#eee;color:#999;text-decoration:line-through}
 .badge.expired{background:#fff1e0;color:var(--warn)}
+select.st-sel{width:auto;font-size:12px;padding:3px 22px 3px 9px;border-radius:99px;border:1px solid transparent;cursor:pointer;background-color:#efede8;color:#555}
+select.st-sel:hover{border-color:#c9c6bf}
+select.st-sel:disabled{cursor:default;opacity:1}
+select.st-sel.s-已送出{background-color:#e6effa;color:#2457a5}
+select.st-sel.s-已簽回{background-color:#f4ecdd;color:#8a6420}
+select.st-sel.s-成交{background-color:#e3f2e8;color:var(--ok)}
+select.st-sel.s-未成交{background-color:#f6e6e6;color:#a33}
+select.st-sel.s-作廢{background-color:#eee;color:#999}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90vw}
 #toast.show{opacity:1}
 #busy{position:fixed;inset:0;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;z-index:98;font-size:14px}
@@ -157,12 +165,12 @@ table.list .acts{white-space:nowrap;text-align:right}
 .sh-dates>span{width:164px}
 .sh-dates b{font-weight:400;margin-right:8px}
 table.sh-items{width:734px;border-collapse:collapse;table-layout:fixed;margin-top:20px}
-table.sh-items col.c1{width:59px}table.sh-items col.c2{width:208px}table.sh-items col.c3{width:181px}table.sh-items col.c4{width:90px}table.sh-items col.c5{width:196px}
+table.sh-items col.c1{width:59px}table.sh-items col.c2{width:194px}table.sh-items col.c3{width:126px}table.sh-items col.cp{width:80px}table.sh-items col.c4{width:79px}table.sh-items col.c5{width:196px}
 table.sh-items thead th{font-weight:400;font-size:12.2px;letter-spacing:.45em;text-align:left;padding:0 0 13px;border-bottom:2.5px solid #1a1a1a;white-space:nowrap}
 table.sh-items thead th.c-amt{padding-left:5px}
 table.sh-items td{padding:12px 6px 11px 0;border-bottom:.8px solid #1a1a1a;vertical-align:middle;font-size:13.5px;line-height:23px;white-space:pre-wrap;word-break:break-word}
 table.sh-items td.c-no{padding-left:1px}
-table.sh-items td.c-amt{font-variant-numeric:tabular-nums}
+table.sh-items td.c-amt,table.sh-items td.c-price{font-variant-numeric:tabular-nums}
 table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
 .sh-sum{display:flex;margin-top:10px}
 .sh-red{width:459px;flex:0 0 459px;color:var(--red);font-weight:700;font-size:16.2px;line-height:1.5;white-space:pre-wrap;padding-right:20px;padding-top:4px}
@@ -448,7 +456,7 @@ function toIndexEntry(q){
   const t=calc(q);
   return { id:q.id, project:q.project||'', client:q.client||'', contact:q.contact||'', address:q.address||'', phone:q.phone||'',
     category:q.category||'', status:q.status||'草稿', tags:q.tags||[], quoteDate:q.quoteDate||'', validDate:validDateOf(q),
-    total:t.total, text:(q.items||[]).map(i=>[i.name,i.qty,i.note].join(' ')).join(' ').replace(/\s+/g,' ').slice(0,600),
+    total:t.total, text:(q.items||[]).map(i=>[i.name,i.qty,i.price,i.note].join(' ')).join(' ').replace(/\s+/g,' ').slice(0,600),
     updatedAt:q.updatedAt||'', updatedBy:q.updatedBy||'' };
 }
 
@@ -649,7 +657,7 @@ function newQuote(){
     id:'', project:'', client:'', address:'', contact:'', phone:'',
     quoteDate:todayStr(), validMode:settings.validModeDefault||'30', validDate:'',
     category:settings.categories[0]||'', status:'草稿', tags:[],
-    items:[{name:'',qty:'',amount:'',note:''}],
+    items:[{name:'',qty:'',price:'',amount:'',note:''}],
     redNote:settings.redNote||'', taxRate:settings.taxRate,
     termsTitle:settings.termsTitle, terms:settings.terms.map(t=>({text:t,on:true})),
     useStamp:!!settings.useStampDefault, createdAt:'', updatedAt:'', createdBy:'', updatedBy:''
@@ -657,7 +665,7 @@ function newQuote(){
 }
 function normalizeQuote(q){
   const n={...newQuote(), ...q};
-  n.items=(q.items&&q.items.length?q.items:[{name:'',qty:'',amount:'',note:''}]).map(i=>({name:'',qty:'',amount:'',note:'',...i}));
+  n.items=(q.items&&q.items.length?q.items:[{name:'',qty:'',price:'',amount:'',note:''}]).map(i=>({name:'',qty:'',price:'',amount:'',note:'',...i}));
   n.terms=(q.terms||[]).map(t=>typeof t==='string'?{text:t,on:true}:{text:t.text||'',on:t.on!==false});
   n.tags=q.tags||[];
   return n;
@@ -720,7 +728,7 @@ function renderList(){
     <td style="white-space:nowrap">${fmtDate(e.quoteDate)}</td>
     <td><div>${esc(e.client)||'<span style="color:#aaa">（未填客戶）</span>'}</div><div class="sub">${esc(e.project)}</div>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</td>
     <td class="hide-m">${esc(e.category)}</td>
-    <td><span class="badge s-${esc(e.status)}">${esc(e.status)}</span>${isExpired(e)?' <span class="badge expired">已過期</span>':''}</td>
+    <td style="white-space:nowrap"><select class="st-sel s-${esc(e.status)}" data-id="${esc(e.id)}" title="直接修改狀態"${canWrite?'':' disabled'}>${STATUSES.map(v=>opt(v,v,v===e.status)).join('')}</select>${isExpired(e)?' <span class="badge expired">已過期</span>':''}</td>
     <td class="r">${fmt(e.total)}</td>
     <td class="hide-m" style="white-space:nowrap">${fmtDate(e.validDate)||'—'}</td>
     <td class="acts"><button class="btn sm" data-act="copy">複製</button> <button class="btn sm" data-act="pdf">PDF</button></td>
@@ -728,11 +736,25 @@ function renderList(){
 }
 ['#fQ','#fYear','#fMonth','#fCat','#fStatus','#fSort'].forEach(id=>$(id).addEventListener('input',renderList));
 $('#listBody').addEventListener('click',async ev=>{
+  if(ev.target.closest('select')) return;
   const tr=ev.target.closest('tr.row'); if(!tr) return;
   const id=tr.dataset.id, act=ev.target.dataset.act;
   if(act==='copy'){ const q=await busy('讀取中…',()=>store.getQuote(id)); if(q){ pendingCopy=normalizeQuote(q); location.hash='#/new'; } }
   else if(act==='pdf'){ const q=await busy('讀取中…',()=>store.getQuote(id)); if(q) downloadPDF(normalizeQuote(q)); }
   else location.hash='#/edit/'+encodeURIComponent(id);
+});
+
+$('#listBody').addEventListener('change',async ev=>{
+  const sel=ev.target.closest('select.st-sel'); if(!sel) return;
+  const id=sel.dataset.id, ns=sel.value, old=(index.find(e=>e.id===id)||{}).status;
+  if(!canWrite){ sel.value=old; return toast('唯讀權限，無法修改'); }
+  sel.disabled=true;
+  try{
+    const q=await store.getQuote(id); if(!q) throw new Error('找不到這張報價單');
+    q.status=ns; q.updatedAt=new Date().toISOString(); q.updatedBy=me;
+    index=await store.saveQuote(q,false);
+    toast(`${id} 狀態已改為「${ns}」`); renderList();
+  }catch(e){ sel.value=old; sel.disabled=false; toast('修改失敗：'+e.message,5000); }
 });
 
 /* =========================================================
@@ -793,7 +815,7 @@ $('#eForm').addEventListener('input',ev=>{
     return change();
   }
   const it=el.closest('.item');
-  if(it){ const i=+it.dataset.i, k=el.dataset.k; cur.items[i][k] = k==='amount'?parseNum(el.value):el.value; return change(); }
+  if(it){ const i=+it.dataset.i, k=el.dataset.k; cur.items[i][k] = k==='amount'?parseNum(el.value):el.value; if(k==='qty'||k==='price') autoTotal(i, it); return change(); }
   const tm=el.closest('.term');
   if(tm){ const i=+tm.dataset.i, k=el.dataset.k; if(k==='on'){ cur.terms[i].on=el.checked; tm.classList.toggle('off',!el.checked);} else cur.terms[i].text=el.value; return change(); }
 });
@@ -804,14 +826,23 @@ function autofillClient(){
 }
 function change(){ setDirty(true); refresh(); }
 
+const isPlainNum = v => /^\s*[\d,]+(\.\d+)?\s*$/.test(String(v??''));
+function priceTxt(v){ return isPlainNum(v) ? fmt(parseNum(v)) : esc(v); }
+function autoTotal(i, box){
+  const it=cur.items[i];
+  if(!isPlainNum(it.qty)||!isPlainNum(it.price)) return;
+  it.amount=Math.round(parseNum(it.qty)*parseNum(it.price)*100)/100;
+  const inp=box.querySelector('[data-k="amount"]'); if(inp) inp.value=fmt(it.amount);
+}
 function renderItems(){
   $('#items').innerHTML=cur.items.map((it,i)=>`<div class="item" data-i="${i}">
     <div class="item-head"><span class="no">${pad(i+1)}</span><div class="btns">
       <button class="icon-btn" data-act="up" title="上移">↑</button><button class="icon-btn" data-act="down" title="下移">↓</button><button class="icon-btn" data-act="dup" title="複製此列">⧉</button><button class="icon-btn" data-act="del" title="刪除">✕</button></div></div>
     <label class="f">項目（可多行）<textarea data-k="name" rows="1">${esc(it.name)}</textarea></label>
-    <div class="grid2">
+    <div class="grid3">
       <label class="f">數量（可多行）<textarea data-k="qty" rows="1">${esc(it.qty)}</textarea></label>
-      <label class="f">金額（此項總計，未稅）<input data-k="amount" inputmode="decimal" value="${it.amount===''?'':esc(fmt(it.amount))}"></label>
+      <label class="f">單價<input data-k="price" value="${esc(it.price)}" placeholder="可留空"></label>
+      <label class="f">總計（未稅）<input data-k="amount" inputmode="decimal" value="${it.amount===''?'':esc(fmt(it.amount))}"></label>
     </div>
     <label class="f">備註（可多行：材質、尺寸、印刷、加工…）<textarea data-k="note" rows="2">${esc(it.note)}</textarea></label>
   </div>`).join('');
@@ -823,12 +854,12 @@ $('#items').addEventListener('click',ev=>{
   if(a==='up'&&i>0) [L[i-1],L[i]]=[L[i],L[i-1]];
   else if(a==='down'&&i<L.length-1) [L[i+1],L[i]]=[L[i],L[i+1]];
   else if(a==='dup') L.splice(i+1,0,clone(L[i]));
-  else if(a==='del'){ if((L[i].name||L[i].note||L[i].amount!=='')&&!confirm(`刪除第 ${pad(i+1)} 項？`)) return; L.splice(i,1); if(!L.length) L.push({name:'',qty:'',amount:'',note:''}); }
+  else if(a==='del'){ if((L[i].name||L[i].note||L[i].amount!=='')&&!confirm(`刪除第 ${pad(i+1)} 項？`)) return; L.splice(i,1); if(!L.length) L.push({name:'',qty:'',price:'',amount:'',note:''}); }
   else return;
   renderItems(); change();
 });
 $('#items').addEventListener('focusout',ev=>{ if(ev.target.dataset.k==='amount'){ const v=parseNum(ev.target.value); ev.target.value=v===''?'':fmt(v); } });
-$('#addItem').onclick=()=>{ cur.items.push({name:'',qty:'',amount:'',note:''}); renderItems(); change(); const t=$$('#items .item'); t[t.length-1].querySelector('textarea').focus(); };
+$('#addItem').onclick=()=>{ cur.items.push({name:'',qty:'',price:'',amount:'',note:''}); renderItems(); change(); const t=$$('#items .item'); t[t.length-1].querySelector('textarea').focus(); };
 
 function renderTerms(){
   let n=0;
@@ -874,7 +905,7 @@ document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='s'&
 async function saveCurrent(){
   if(!canWrite) return toast('唯讀權限，無法儲存');
   const q=clone(cur); const now=new Date().toISOString();
-  q.items=q.items.filter(i=>i.name||i.qty||i.note||i.amount!=='');
+  q.items=q.items.filter(i=>i.name||i.qty||i.price||i.note||i.amount!=='');
   q.updatedAt=now; q.updatedBy=me;
   try{
     await busy('儲存中…',async()=>{
@@ -906,14 +937,14 @@ $('#eDel').onclick=async()=>{
    ========================================================= */
 function sheetHTML(q, opts={}){
   const s=settings, c=s.company, t=calc(q), vd=validDateOf(q);
-  const items=(q.items||[]).filter(i=>i.name||i.qty||i.note||i.amount!=='');
+  const items=(q.items||[]).filter(i=>i.name||i.qty||i.price||i.note||i.amount!=='');
   const terms=(q.terms||[]).filter(x=>x.on && x.text.trim()).map(x=>x.text.replaceAll('{有效期限}', vd?`有效期限至${fmtDate(vd)}止`:'自報價日期起一個月內有效').replaceAll('{有效日期}', vd?fmtDate(vd):'—'));
   const coLines=[c.addrEn,c.phone,c.email,c.web].filter(Boolean).join('\n') + (c.addrZh?'\n\n'+c.addrZh:'');
   const stamps = q.useStamp && s.stamps.length ? s.stamps.map(src=>`<img src="${src}" alt="">`).join('') : '';
   const rows = items.length ? items.map((it,i)=>`<tr>
-      <td class="c-no">${pad(i+1)}</td><td>${esc(it.name)}</td><td>${esc(it.qty)}</td>
+      <td class="c-no">${pad(i+1)}</td><td>${esc(it.name)}</td><td>${esc(it.qty)}</td><td class="c-price">${priceTxt(it.price)}</td>
       <td class="c-amt">${it.amount===''?'':fmt(it.amount)}</td><td>${esc(it.note)}</td></tr>`).join('')
-    : `<tr><td colspan="5" style="color:#bbb;text-align:center">（尚未輸入項目）</td></tr>`;
+    : `<tr><td colspan="6" style="color:#bbb;text-align:center">（尚未輸入項目）</td></tr>`;
   return `<div class="sheet${opts.pdf?' pdf':''}">
     <img class="sh-logo" src="${logoSrc()}" alt="">
     <div class="sh-head">
@@ -932,8 +963,8 @@ function sheetHTML(q, opts={}){
       <div class="sh-dates"><span><b>報價日期</b>${fmtDate(q.quoteDate)}</span><span><b>有效日期</b>${fmtDate(vd)}</span></div>
     </div>
     <table class="sh-items">
-      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
-      <thead><tr><th>編號</th><th>項目</th><th>數量</th><th class="c-amt">總計</th><th>備註</th></tr></thead>
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="cp"><col class="c4"><col class="c5"></colgroup>
+      <thead><tr><th>編號</th><th>項目</th><th>數量</th><th>單價</th><th class="c-amt">總計</th><th>備註</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="sh-sum">

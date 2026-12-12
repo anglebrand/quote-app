@@ -206,13 +206,17 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
   <div class="login-box">
     <img alt="" class="logo-img">
     <h1>線上估價單</h1>
-    <div class="hint" style="margin-bottom:16px">資料存放於 GitHub 私人倉庫，只有擁有權限的帳號能開啟與閱覽。</div>
+    <div class="hint" style="margin-bottom:18px">資料存放於 GitHub 私人倉庫，只有被授權的 GitHub 帳號能開啟與閱覽。</div>
+    <button class="btn primary" id="lgGh" style="width:100%;padding:11px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>用 GitHub 登入</button>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:10px 0 2px"><input type="checkbox" id="lgRemember" checked style="width:auto"> 在這台裝置記住我（公用電腦請取消勾選）</label>
+    <div class="err" id="lgErr"></div>
+    <details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;color:var(--mute)">改用存取權杖登入（備用）</summary>
+    <div style="margin-top:10px">
     <label class="f">GitHub 帳號或組織（倉庫擁有者）<input id="lgOwner" placeholder="例如 anglebrand" autocomplete="username"></label>
     <label class="f">資料倉庫名稱<input id="lgRepo" placeholder="quotes-data"></label>
     <label class="f">存取權杖（Fine-grained token）<input id="lgToken" type="password" placeholder="github_pat_..." autocomplete="current-password"></label>
-    <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:-2px 0 6px"><input type="checkbox" id="lgRemember" checked style="width:auto"> 在這台裝置記住我</label>
-    <div class="err" id="lgErr"></div>
-    <button class="btn primary" id="lgGo" style="width:100%;padding:10px">登入</button>
+    <button class="btn" id="lgGo" style="width:100%;padding:9px">用權杖登入</button>
+    </div></details>
     <div class="alt">
       <button class="btn sm" id="lgLocal">先用本機模式試用（不連 GitHub）</button>
     </div>
@@ -402,7 +406,10 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
 /* =========================================================
    可修改：登入畫面預先帶入的倉庫（留空則由使用者輸入）
    ========================================================= */
-const APP_CONFIG = { owner: 'anglebrand', repo: 'quotes-data' };
+const APP_CONFIG = { owner: 'anglebrand', repo: 'quotes-data',
+  clientId: 'Iv23linJAIyZMlcuOui8',                    // GitHub App「anglebrand-quotes」的 Client ID（公開資訊）
+  authUrl: 'https://quote-auth.methadoneju.workers.dev' // Cloudflare Worker：保管密鑰、交換登入憑證
+};
 
 const DEFAULT_LOGO = 'data:image/png;base64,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';
 const STATUSES = ['草稿','已送出','已簽回','成交','未成交','作廢'];
@@ -485,16 +492,19 @@ function GitHubStore(owner, repo, token){
   const base=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const shas={};
   const cp = path => '/contents/'+path.split('/').map(encodeURIComponent).join('/');
-  async function api(method,url,body,accept,abs){
-    return fetch((abs?'':base)+url,{method,cache:'no-store',headers:{
-      'Authorization':'Bearer '+token,'Accept':accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',
+  async function api(method,url,body,accept,abs,retried){
+    const tk = typeof token==='function' ? await token(false) : token;
+    const r = await fetch((abs?'':base)+url,{method,cache:'no-store',headers:{
+      'Authorization':'Bearer '+tk,'Accept':accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',
       ...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    if(r.status===401 && typeof token==='function' && !retried){ await token(true); return api(method,url,body,accept,abs,true); }
+    return r;
   }
   async function apiErr(r){
     let m=''; try{ m=(await r.json()).message||''; }catch{}
     if(r.status===401) return new Error('權杖無效或已過期（401）');
     if(r.status===403) return new Error('沒有權限或已達 API 次數上限（403）'+(m?'：'+m:''));
-    if(r.status===404) return new Error('找不到倉庫，或這個權杖沒有被授權存取它（404）');
+    if(r.status===404) return new Error('找不到資料倉庫，或這個帳號沒有被授權存取它（404）');
     return new Error(`GitHub 錯誤 ${r.status}${m?'：'+m:''}`);
   }
   async function getJSON(path){
@@ -587,13 +597,13 @@ function showLogin(err){
   $('#lgToken').value=''; $('#lgErr').textContent=err||'';
 }
 async function connect(cfg){
-  store = cfg.mode==='github' ? GitHubStore(cfg.owner,cfg.repo,cfg.token) : LocalStore();
+  store = cfg.mode==='github' ? GitHubStore(cfg.owner,cfg.repo,cfg.token) : cfg.mode==='oauth' ? GitHubStore(cfg.owner,cfg.repo,getAccessToken) : LocalStore();
   const info=await store.check();
   canWrite=info.canWrite; me=info.login||'';
   settings=mergeSettings(await store.getSettings());
   index=await store.getIndex();
   $('#login').hidden=true; $('#app').hidden=false;
-  $('#whoTxt').textContent = cfg.mode==='github' ? `${me?me+' · ':''}${info.fullName}${canWrite?'':'（唯讀）'}` : '本機模式';
+  $('#whoTxt').textContent = cfg.mode!=='local' ? `${me?me+' · ':''}${info.fullName}${canWrite?'':'（唯讀）'}` : '本機模式';
   const mb=$('#modebar');
   if(cfg.mode==='local'){ mb.hidden=false; mb.textContent='本機模式：資料只存在這個瀏覽器，換電腦或清除瀏覽資料就會消失。正式使用請登出後以 GitHub 權杖登入。'; }
   else if(info.isPrivate===false){ mb.hidden=false; mb.textContent='⚠ 注意：這個資料倉庫是「公開」的，任何人都看得到報價內容。請到 GitHub 把它改成 Private。'; }
@@ -612,12 +622,58 @@ $('#lgGo').onclick=async()=>{
   }catch(e){ store=null; $('#lgErr').textContent=e.message; }
 };
 $('#lgToken').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#lgGo').click(); });
+
+/* ---------- 用 GitHub 登入（GitHub App 使用者授權 + Cloudflare Worker 交換） ---------- */
+const appUrl = () => location.origin + location.pathname.replace(/index\.html$/,'');
+function loadAuth(){ try{ return JSON.parse(sessionStorage.getItem('qt:oauth')||localStorage.getItem('qt:oauth')||'null'); }catch{ return null; } }
+function saveAuth(a, local){ try{ if(local){ localStorage.setItem('qt:oauth',JSON.stringify(a)); sessionStorage.removeItem('qt:oauth'); } else { sessionStorage.setItem('qt:oauth',JSON.stringify(a)); localStorage.removeItem('qt:oauth'); } }catch{} }
+function authIsLocal(){ try{ return !!localStorage.getItem('qt:oauth'); }catch{ return false; } }
+function clearAuth(){ try{ localStorage.removeItem('qt:oauth'); sessionStorage.removeItem('qt:oauth'); }catch{} }
+async function exchangeAuth(body){
+  let r, j;
+  try{ r=await fetch(APP_CONFIG.authUrl+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); j=await r.json(); }
+  catch(e){ throw new Error('無法連線到登入服務，請稍後再試'); }
+  if(!r.ok || j.error || !j.access_token){
+    if(j && j.error==='missing_secret') throw new Error('登入服務尚未設定完成（缺少密鑰）');
+    if(j && /bad_verification_code|bad_refresh_token/.test(j.error||'')) throw new Error('登入已失效，請重新登入');
+    throw new Error('登入失敗：'+((j&&(j.error_description||j.error))||r.status));
+  }
+  const now=Date.now();
+  return { access:j.access_token, exp: j.expires_in? now+j.expires_in*1000 : now+3650*864e5,
+           refresh:j.refresh_token||'', rexp: j.refresh_token_expires_in? now+j.refresh_token_expires_in*1000 : 0 };
+}
+let refreshing=null;
+async function getAccessToken(force){
+  const a=loadAuth(); if(!a) throw new Error('請重新登入');
+  if(!force && a.access && Date.now() < a.exp-120000) return a.access;
+  if(!a.refresh || (a.rexp && Date.now() > a.rexp)){ clearAuth(); throw new Error('登入已過期，請重新登入'); }
+  if(!refreshing){ const local=authIsLocal(); refreshing=exchangeAuth({refresh_token:a.refresh}).then(n=>{ saveAuth(n,local); return n; }).catch(e=>{ clearAuth(); throw e; }).finally(()=>{ refreshing=null; }); }
+  return (await refreshing).access;
+}
+$('#lgGh').onclick=()=>{
+  const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  try{ sessionStorage.setItem('qt:oauthState',JSON.stringify({state:st,remember:$('#lgRemember').checked,hash:location.hash})); }catch{}
+  location.href='https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(APP_CONFIG.clientId)+'&redirect_uri='+encodeURIComponent(appUrl())+'&state='+st;
+};
+async function finishOAuth(p){
+  history.replaceState(null,'',appUrl());
+  let saved=null; try{ saved=JSON.parse(sessionStorage.getItem('qt:oauthState')||'null'); sessionStorage.removeItem('qt:oauthState'); }catch{}
+  if(p.get('error')) throw new Error(p.get('error')==='access_denied'?'你取消了授權':'GitHub 登入失敗：'+p.get('error'));
+  if(!saved || saved.state!==p.get('state')) throw new Error('登入驗證失敗，請重新按「用 GitHub 登入」');
+  const a=await exchangeAuth({code:p.get('code')});
+  saveAuth(a, saved.remember);
+  const cfg={mode:'oauth',owner:APP_CONFIG.owner,repo:APP_CONFIG.repo};
+  lsSet('qt:cfg',cfg);
+  if(saved.hash) history.replaceState(null,'',appUrl()+saved.hash);
+  return cfg;
+}
 $$('.topbar nav a').forEach(a=>a.addEventListener('click',e=>{ if(a.getAttribute('href')===location.hash){ e.preventDefault(); if(dirty && !confirm('有尚未儲存的變更，確定離開？')) return; setDirty(false); route(); } }));
 $('#lgLocal').onclick=async()=>{ const cfg={mode:'local'}; lsSet('qt:cfg',cfg); await connect(cfg); };
 $('#btnLogout').onclick=()=>{
   if(dirty && !confirm('有尚未儲存的變更，確定登出？')) return;
   const c=lsGet('qt:cfg',{}); lsSet('qt:cfg',{owner:c.owner,repo:c.repo});
   try{ sessionStorage.removeItem('qt:tok'); }catch{}
+  clearAuth();
   dirty=false; store=null; location.hash=''; showLogin();
 };
 
@@ -1077,9 +1133,16 @@ async function exportAll(){
    ========================================================= */
 (async function boot(){
   $$('.logo-img').forEach(i=>i.src=DEFAULT_LOGO);
+  const p=new URLSearchParams(location.search);
+  if(p.has('code')||p.has('error')){
+    try{ const c=await busy('登入中…',()=>finishOAuth(p)); await busy('連線中…',()=>connect(c)); }
+    catch(e){ store=null; showLogin(e.message); }
+    return;
+  }
   let cfg=lsGet('qt:cfg',null);
   try{ const t=JSON.parse(sessionStorage.getItem('qt:tok')||'null'); if(t) cfg=t; }catch{}
-  if(cfg && (cfg.mode==='local' || (cfg.mode==='github' && cfg.token))){
+  if(cfg && cfg.mode==='oauth' && !loadAuth()) cfg=null;
+  if(cfg && (cfg.mode==='local' || cfg.mode==='oauth' || (cfg.mode==='github' && cfg.token))){
     try{ await busy('連線中…',()=>connect(cfg)); return; }
     catch(e){ showLogin('自動登入失敗：'+e.message); return; }
   }

@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>仰角視覺整合｜線上估價單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --gold:#bc9d66; --gold-d:#9a7d48; --ink:#1d1d1f; --mute:#6e6e73; --line:#e3e1dc;
+  --bg:#f5f4f1; --card:#fff; --red:#d0121b; --ok:#2f7d4f; --warn:#b26a00;
+  --font:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:var(--gold-d)}
+
+/* ---------- 共用元件 ---------- */
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;white-space:nowrap;line-height:1.3}
+.btn:hover{border-color:#c9c6bf}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{border:none;background:transparent;cursor:pointer;color:var(--mute);padding:3px 6px;border-radius:5px;font-size:13px}
+.icon-btn:hover{background:#efede8;color:var(--ink)}
+input[type=text],input[type=date],input[type=password],input[type=number],input:not([type]),select,textarea{
+  width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(188,157,102,.18)}
+textarea{resize:vertical;line-height:1.55;min-height:36px}
+label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
+label.f>input,label.f>select,label.f>textarea{margin-top:4px;font-size:14px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.hint{font-size:12px;color:var(--mute);line-height:1.6}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#efede8;color:#555;white-space:nowrap}
+.badge.s-草稿{background:#eceae5;color:#666}
+.badge.s-已送出{background:#e6effa;color:#2457a5}
+.badge.s-已簽回{background:#f4ecdd;color:#8a6420}
+.badge.s-成交{background:#e3f2e8;color:var(--ok)}
+.badge.s-未成交{background:#f6e6e6;color:#a33}
+.badge.s-作廢{background:#eee;color:#999;text-decoration:line-through}
+.badge.expired{background:#fff1e0;color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90vw}
+#toast.show{opacity:1}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;z-index:98;font-size:14px}
+#busy span{background:#fff;border:1px solid var(--line);padding:12px 20px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+
+/* ---------- 登入 ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 30px 24px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.05)}
+.login-box img{height:44px;display:block;margin-bottom:12px}
+.login-box h1{font-size:19px;margin:0 0 4px}
+.login-box .err{color:var(--red);font-size:13px;margin:8px 0;min-height:1em}
+.login-box .alt{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);text-align:center}
+
+/* ---------- 版面 ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px 22px}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.03em}
+.topbar .brand img{height:24px}
+.topbar nav{display:flex;gap:4px}
+.topbar nav a{text-decoration:none;color:var(--mute);padding:6px 12px;border-radius:7px}
+.topbar nav a.on,.topbar nav a:hover{color:var(--ink);background:#f1efea}
+.topbar .who{margin-left:auto;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:10px}
+.modebar{background:#fff7e8;color:#7a5a17;font-size:12px;padding:6px 22px;border-bottom:1px solid #f0e2c3}
+main{padding:20px 22px 60px;max-width:1500px;margin:0 auto}
+
+/* ---------- 列表 ---------- */
+.filters{display:grid;grid-template-columns:2.2fr repeat(5,1fr);gap:10px;align-items:end}
+.filters label{font-size:12px;color:var(--mute)}
+.filters label>*{margin-top:4px}
+.stats{display:flex;gap:22px;margin:14px 2px 10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.stats b{color:var(--ink);font-size:15px}
+table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.list th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;padding:10px 12px;background:#faf9f7;border-bottom:1px solid var(--line);white-space:nowrap}
+table.list td{padding:10px 12px;border-bottom:1px solid #f0eeea;vertical-align:top}
+table.list tr.row{cursor:pointer}
+table.list tr.row:hover td{background:#fcfbf8}
+table.list .r{text-align:right;font-variant-numeric:tabular-nums}
+table.list .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
+table.list .sub{font-size:12px;color:var(--mute);margin-top:2px}
+table.list .acts{white-space:nowrap;text-align:right}
+.empty{padding:50px;text-align:center;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;color:var(--gold-d);background:#f7f1e6;border-radius:4px;padding:1px 6px;margin:2px 3px 0 0}
+
+/* ---------- 編輯 ---------- */
+.edit-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.edit-bar .qid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:600;margin-right:6px}
+.edit-bar .dirty{font-size:12px;color:var(--warn)}
+.edit-bar .sp{flex:1}
+.edit-grid{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.15fr);gap:20px;align-items:start}
+.preview-col{position:sticky;top:70px;max-height:calc(100vh - 86px);overflow:auto;border-radius:12px}
+.preview-wrap{background:#dcdad5;border-radius:12px;padding:16px;overflow:hidden}
+.preview-scale{transform-origin:top left;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.valid-opts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--ink);background:#fff;user-select:none}
+.chip input{display:none}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.valid-opts input[type=date]{width:auto;padding:5px 8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px 2px;margin-bottom:10px;background:#fcfcfb}
+.item-head{display:flex;align-items:center;margin-bottom:6px}
+.item-head .no{font-weight:600;font-family:ui-monospace,Menlo,monospace;color:var(--gold-d)}
+.item-head .btns{margin-left:auto}
+.totals-box{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;font-variant-numeric:tabular-nums}
+.totals-box .v{text-align:right;font-size:15px}
+.totals-box .grand{font-size:18px;font-weight:700}
+.totals-box input{width:70px;display:inline-block;padding:4px 6px;text-align:right}
+.term{display:grid;grid-template-columns:22px 26px 1fr auto;gap:6px;align-items:start;margin-bottom:8px}
+.term .n{font-size:12px;color:var(--mute);padding-top:8px;text-align:right}
+.term input[type=checkbox]{margin-top:10px;width:16px;height:16px;accent-color:var(--gold)}
+.term.off textarea{color:#aaa;background:#f6f5f2;text-decoration:line-through}
+.term .btns{display:flex;flex-direction:column}
+.set-imgs{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.set-imgs figure{margin:0;border:1px dashed var(--line);border-radius:8px;padding:8px;text-align:center;background:#fafaf8}
+.set-imgs img{max-height:90px;max-width:160px;display:block;margin:0 auto 6px}
+
+@media (max-width:1100px){
+  .edit-grid{grid-template-columns:1fr}
+  .preview-col{position:static}
+  .filters{grid-template-columns:1fr 1fr 1fr}
+  .filters label:first-child{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  main{padding:14px 12px 50px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  table.list .hide-m{display:none}
+}
+
+/* ---------- 估價單本體（預覽／PDF／列印共用）：依原稿 A4 比例排版 ---------- */
+.sheet{position:relative;width:794px;min-height:1123px;padding:22px 21px 14px 39px;background:#fff;color:#1a1a1a;
+  font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:12px;line-height:1.5}
+.sheet.pdf{min-height:0;padding-top:0;padding-bottom:0}
+.sh-logo{height:48px;display:block}
+.sh-head{display:flex;margin-top:33px;min-height:120px}
+.sh-co{width:338px;flex:0 0 338px}
+.sh-co-en{font-weight:700;font-size:11.6px;letter-spacing:.01em;white-space:pre;margin-bottom:9px;line-height:1}
+.sh-co-lines{font-size:8.6px;line-height:14.7px;color:#333;white-space:pre-wrap;letter-spacing:.02em}
+.sh-info{flex:1;display:grid;grid-template-columns:91px 1fr;row-gap:7.5px;align-content:start;font-size:12.2px;line-height:17px;padding-right:20px;margin-top:-5px}
+.sh-info .k{white-space:nowrap}
+.sh-info .v{white-space:pre-wrap;word-break:break-word}
+.sh-vert{position:absolute;right:20px;top:98px;writing-mode:vertical-rl;color:var(--gold);font-size:12.2px;letter-spacing:5.5px;line-height:1;white-space:pre}
+.sh-titlerow{display:flex;align-items:center;margin-top:24px;height:40px}
+.sh-title{width:338px;flex:0 0 338px;font-size:23px;letter-spacing:.62em;font-weight:500;line-height:1}
+.sh-dates{display:flex;font-size:12.2px;white-space:nowrap}
+.sh-dates>span{width:164px}
+.sh-dates b{font-weight:400;margin-right:8px}
+table.sh-items{width:734px;border-collapse:collapse;table-layout:fixed;margin-top:20px}
+table.sh-items col.c1{width:59px}table.sh-items col.c2{width:208px}table.sh-items col.c3{width:181px}table.sh-items col.c4{width:90px}table.sh-items col.c5{width:196px}
+table.sh-items thead th{font-weight:400;font-size:12.2px;letter-spacing:.45em;text-align:left;padding:0 0 13px;border-bottom:2.5px solid #1a1a1a;white-space:nowrap}
+table.sh-items thead th.c-amt{padding-left:5px}
+table.sh-items td{padding:12px 6px 11px 0;border-bottom:.8px solid #1a1a1a;vertical-align:middle;font-size:13.5px;line-height:23px;white-space:pre-wrap;word-break:break-word}
+table.sh-items td.c-no{padding-left:1px}
+table.sh-items td.c-amt{font-variant-numeric:tabular-nums}
+table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
+.sh-sum{display:flex;margin-top:10px}
+.sh-red{width:459px;flex:0 0 459px;color:var(--red);font-weight:700;font-size:16.2px;line-height:1.5;white-space:pre-wrap;padding-right:20px;padding-top:4px}
+.sh-totals{width:279px;flex:0 0 279px;border-bottom:2.5px solid #1a1a1a;padding-bottom:14px}
+.sh-totals .r{display:flex;justify-content:space-between;align-items:baseline;height:28px}
+.sh-totals .r span{font-size:12.2px}
+.sh-totals .r b{font-weight:500;font-size:26px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sh-foot{display:flex;margin-top:12px}
+.sh-terms{width:459px;flex:0 0 459px;padding-right:44px;font-size:9.6px;line-height:16.6px;color:#222}
+.sh-terms b{display:block;font-size:10.3px;font-weight:700;margin-bottom:1px}
+.sh-terms p{margin:0;white-space:pre-wrap}
+.sh-sign{flex:1;font-size:11px;color:#777;padding-top:1px}
+.sh-sign .stamps{display:flex;align-items:flex-end;gap:10px;height:112px;padding:12px 0 0 6px}
+.sh-sign .stamps img{max-height:100px;max-width:110px}
+.sh-sign .stamps img+img{max-height:47px;max-width:60px}
+.sh-sign .client{margin-top:52px}
+
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:5.8mm 0 3mm 0}
+  html,body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea .sheet{min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.sh-items tr,.sh-sum,.sh-foot{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 登入 ============ -->
+<div id="login" hidden>
+  <div class="login-box">
+    <img alt="" class="logo-img">
+    <h1>線上估價單</h1>
+    <div class="hint" style="margin-bottom:16px">資料存放於 GitHub 私人倉庫，只有擁有權限的帳號能開啟與閱覽。</div>
+    <label class="f">GitHub 帳號或組織（倉庫擁有者）<input id="lgOwner" placeholder="例如 anglebrand" autocomplete="username"></label>
+    <label class="f">資料倉庫名稱<input id="lgRepo" placeholder="quotes-data"></label>
+    <label class="f">存取權杖（Fine-grained token）<input id="lgToken" type="password" placeholder="github_pat_..." autocomplete="current-password"></label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:-2px 0 6px"><input type="checkbox" id="lgRemember" checked style="width:auto"> 在這台裝置記住我</label>
+    <div class="err" id="lgErr"></div>
+    <button class="btn primary" id="lgGo" style="width:100%;padding:10px">登入</button>
+    <div class="alt">
+      <button class="btn sm" id="lgLocal">先用本機模式試用（不連 GitHub）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 主程式 ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand"><img alt="" class="logo-img"><span>估價單</span></div>
+    <nav>
+      <a href="#/list" data-nav="list">報價單列表</a>
+      <a href="#/new" data-nav="new">＋ 新增報價</a>
+      <a href="#/settings" data-nav="settings">設定</a>
+    </nav>
+    <div class="who"><span id="whoTxt"></span><button class="btn sm" id="btnLogout">登出</button></div>
+  </header>
+  <div class="modebar" id="modebar" hidden></div>
+  <main>
+    <!-- 列表 -->
+    <section id="view-list" hidden>
+      <div class="filters">
+        <label>搜尋（客戶、專案、項目、備註、標籤、編號；空白分隔多個關鍵字）<input id="fQ" placeholder="例如：宇德 外袖套"></label>
+        <label>年度<select id="fYear"></select></label>
+        <label>月份<select id="fMonth"></select></label>
+        <label>類別<select id="fCat"></select></label>
+        <label>狀態<select id="fStatus"></select></label>
+        <label>排序<select id="fSort">
+          <option value="date-desc">報價日期 新→舊</option>
+          <option value="date-asc">報價日期 舊→新</option>
+          <option value="amt-desc">金額 高→低</option>
+          <option value="client">客戶名稱</option>
+          <option value="upd-desc">最近修改</option>
+        </select></label>
+      </div>
+      <div class="stats" id="stats"></div>
+      <table class="list">
+        <thead><tr><th>編號</th><th>報價日期</th><th>客戶／專案</th><th class="hide-m">類別</th><th>狀態</th><th class="r">總計（含稅）</th><th class="hide-m">有效日期</th><th></th></tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 編輯 -->
+    <section id="view-edit" hidden>
+      <div class="edit-bar">
+        <span class="qid" id="eId"></span>
+        <span class="dirty" id="eDirty" hidden>● 尚未儲存</span>
+        <span class="sp"></span>
+        <button class="btn primary" id="eSave">儲存</button>
+        <button class="btn" id="eCopy">複製為新報價</button>
+        <button class="btn gold" id="ePdf">下載 PDF</button>
+        <button class="btn" id="ePrint">列印</button>
+        <button class="btn danger" id="eDel">刪除</button>
+      </div>
+      <div class="edit-grid">
+        <div class="form-col" id="eForm">
+          <div class="card">
+            <h3>客戶與專案</h3>
+            <label class="f">專案名稱<input data-f="project"></label>
+            <div class="grid2">
+              <label class="f">客戶<input data-f="client" list="dlClients" autocomplete="off"></label>
+              <label class="f">接洽人<input data-f="contact"></label>
+            </div>
+            <div class="grid2">
+              <label class="f">地址<input data-f="address"></label>
+              <label class="f">聯絡電話<input data-f="phone"></label>
+            </div>
+            <datalist id="dlClients"></datalist>
+          </div>
+
+          <div class="card">
+            <h3>日期</h3>
+            <div class="grid2">
+              <label class="f">報價日期<input type="date" data-f="quoteDate"></label>
+              <div class="f" style="font-size:12px;color:var(--mute)">有效日期
+                <div class="valid-opts" id="validOpts">
+                  <label class="chip"><input type="radio" name="vm" value="15">15 天</label>
+                  <label class="chip"><input type="radio" name="vm" value="30">30 天</label>
+                  <label class="chip"><input type="radio" name="vm" value="custom">自訂</label>
+                  <label class="chip"><input type="radio" name="vm" value="none">空白</label>
+                </div>
+                <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+                  <input type="date" data-f="validDate" id="validDate" style="width:auto">
+                  <span class="hint" id="validTxt"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>分類與檢索</h3>
+            <div class="grid3">
+              <label class="f">類別<select data-f="category" id="eCat"></select></label>
+              <label class="f">狀態<select data-f="status" id="eStatus"></select></label>
+              <label class="f">標籤（逗號分隔）<input data-f="tagsText" placeholder="例如：急件, 回頭客"></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>報價項目<span class="sp"></span><button class="btn sm" id="addItem">＋ 新增項目</button></h3>
+            <div id="items"></div>
+            <label class="f">項目下方紅字附註（可多行，可留空）<textarea data-f="redNote" rows="2"></textarea></label>
+          </div>
+
+          <div class="card">
+            <h3>金額</h3>
+            <div class="totals-box">
+              <span>合計（未稅）</span><span class="v" id="tSub">0</span>
+              <span>營業稅額 <input type="number" min="0" step="0.5" data-f="taxRate"> %</span><span class="v" id="tTax">0</span>
+              <span class="grand">總計</span><span class="v grand" id="tTotal">0</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>簡約條款<span class="sp"></span>
+              <button class="btn sm" id="addTerm">＋ 新增條款</button>
+              <button class="btn sm" id="resetTerms">還原預設</button></h3>
+            <label class="f">條款標題<input data-f="termsTitle"></label>
+            <div class="hint" style="margin:-4px 0 10px">勾選的條款才會印出，編號自動重排。可在文字中寫 <code>{有效日期}</code>，會自動帶入上方的有效日期。</div>
+            <div id="terms"></div>
+          </div>
+
+          <div class="card">
+            <h3>簽章</h3>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="useStamp" style="width:auto;accent-color:var(--gold)"> 在「承接公司簽章」處蓋上公司章</label>
+            <div class="hint" id="stampHint" style="margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="preview-col">
+          <div class="preview-wrap" id="pvWrap"><div class="preview-scale" id="pvScale"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="view-settings" hidden>
+      <div style="max-width:820px">
+        <div class="edit-bar"><b style="font-size:16px">設定</b><span class="sp"></span><button class="btn primary" id="sSave">儲存設定</button></div>
+        <div class="card">
+          <h3>公司資訊（印在估價單左上）</h3>
+          <div class="grid2">
+            <label class="f">英文名稱<input data-s="company.nameEn"></label>
+            <label class="f">中文名稱（直排在右上角，全形空白可分段）<input data-s="company.nameZh"></label>
+          </div>
+          <label class="f">英文地址（可多行）<textarea data-s="company.addrEn" rows="2"></textarea></label>
+          <div class="grid3">
+            <label class="f">電話<input data-s="company.phone"></label>
+            <label class="f">Email<input data-s="company.email"></label>
+            <label class="f">網站<input data-s="company.web"></label>
+          </div>
+          <label class="f">中文地址<input data-s="company.addrZh"></label>
+          <div class="f" style="font-size:12px;color:var(--mute)">Logo
+            <div class="set-imgs"><figure><img id="sLogo" alt=""><button class="btn sm" id="sLogoReset">還原預設</button></figure></div>
+            <input type="file" accept="image/*" id="sLogoFile" style="width:auto">
+          </div>
+        </div>
+        <div class="card">
+          <h3>公司章（只存在私人資料倉庫）</h3>
+          <div class="hint">可上傳 1～2 張去背 PNG（例如大章＋小章）。印章圖檔存在私人資料倉庫，不會放進公開的網頁程式裡。</div>
+          <div class="set-imgs" id="sStamps"></div>
+          <input type="file" accept="image/*" id="sStampFile" style="width:auto">
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-s="useStampDefault" style="width:auto"> 新報價單預設蓋章</label>
+        </div>
+        <div class="card">
+          <h3>報價預設值</h3>
+          <div class="grid2">
+            <label class="f">營業稅率（%）<input type="number" data-s="taxRate" step="0.5" min="0"></label>
+            <label class="f">有效日期預設
+              <select data-s="validModeDefault"><option value="15">15 天</option><option value="30">30 天</option><option value="custom">自訂</option><option value="none">空白</option></select></label>
+          </div>
+          <label class="f">類別清單（一行一個）<textarea data-s="categoriesText" rows="6"></textarea></label>
+          <label class="f">預設紅字附註<textarea data-s="redNote" rows="2"></textarea></label>
+          <label class="f">預設條款標題<input data-s="termsTitle"></label>
+          <label class="f">預設條款（一行一條，不用寫編號）<textarea data-s="termsText" rows="12"></textarea></label>
+        </div>
+        <div class="card" id="sRepoInfo"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="printArea"></div>
+<div id="busy" hidden><span id="busyTxt">處理中…</span></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   可修改：登入畫面預先帶入的倉庫（留空則由使用者輸入）
+   ========================================================= */
+const APP_CONFIG = { owner: 'anglebrand', repo: 'quotes-data' };
+
+const DEFAULT_LOGO = 'data:image/png;base64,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';
+const STATUSES = ['草稿','已送出','已簽回','成交','未成交','作廢'];
+const DEFAULT_TERMS = [
+  '本估價單報價日期後一個月內有效，逾期須另行估價。若內容有所調整，則本公司將另外告知並傳送新估價單，不得於甲方未知及同意情況下，任意修改內容。',
+  '本報價不含有關插畫、文案、翻譯、商標權登記費、模特兒、印刷、指定使用道具等......製作物直接費用，如有需求，依需求另行估價，經甲方同意後由甲方負擔。',
+  '本公司承接此專案設計內容中，不得違反著作權法，若有違反著作權之爭議，致甲方受有損害，本公司需賠償甲方所有損害，並且相關法律責任由本公司負責。甲方亦需確認提供並同意本公司使用之素材無版權問題，若有違反著作權之爭議，本公司不負任何相關法律責任。',
+  '專案結案後，甲方即取得此專案之著作財產權，本公司仍保有著作人格權。',
+  '甲方應於稿件每次校對完畢後，於稿件上簽名或回傳E-MAIL確認並註明修改內容，本公司將依甲方最後確認稿件完稿，完稿交付後不負錯誤之責任。如需修改稿件，應以三次修改為上限(細節或內容錯誤除外)，如超過修改次數，本公司將酌收修改費用。',
+  '甲方應簽回後確認執行製作，若簽回後終止合約甲方仍需支付總金額30%費用。若於第一次設計提案後終止合約則甲方需支付總額60%費用。若設計已進入完稿階段終止合約則甲方仍需支付全案100%費用。',
+  '本估價單經雙方簽章後，即表示雙方認同上列各項條款，日後不得藉故修改或違約。若經雙方同意修改內容，則不在此限內。'
+];
+const DEFAULT_SETTINGS = {
+  company:{
+    nameEn:'ANGLE  visual integration', nameZh:'仰角　視覺整合',
+    addrEn:'No.268, Zhizhen Rd.,\nZuoying Dist., Kaohsiung City 813, Taiwan',
+    phone:'07-555-2465', email:'methadoneju@gmail.com', web:'',
+    addrZh:'81363 高雄市左營區至真路268號'
+  },
+  logo:'', stamps:[], useStampDefault:false,
+  taxRate:5, validModeDefault:'30',
+  categories:['包裝印刷','品牌識別','平面設計','印刷製作','網站／數位','攝影','其他'],
+  redNote:'', termsTitle:'本估價單簡易合約內容(委託人以下簡稱甲方)', terms:DEFAULT_TERMS
+};
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+const parseNum = v => { if (v === '' || v == null) return ''; const n = Number(String(v).replace(/[,\s]/g,'')); return isFinite(n) ? n : ''; };
+const fmt = n => (Number(n)||0).toLocaleString('en-US', {maximumFractionDigits:2});
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function addDays(s,n){ if(!s) return ''; const [y,m,d]=s.split('-').map(Number); const t=new Date(Date.UTC(y,m-1,d+n)); return t.toISOString().slice(0,10); }
+const fmtDate = s => s ? s.replace(/-/g,'.') : '';
+function validDateOf(q){ if(q.validMode==='15'||q.validMode==='30') return addDays(q.quoteDate, Number(q.validMode)); if(q.validMode==='custom') return q.validDate||''; return ''; }
+function calc(q){ const sub=(q.items||[]).reduce((s,i)=>s+(Number(parseNum(i.amount))||0),0); const rate=Number(q.taxRate)||0; const tax=Math.round(sub*rate/100); return {sub,tax,total:sub+tax,rate}; }
+const b64enc = s => { const b=new TextEncoder().encode(s); let bin=''; for(let i=0;i<b.length;i+=0x8000) bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(bin); };
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')), c=>c.charCodeAt(0)));
+const lsGet = (k,d) => { try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch{ return d; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch{ return false; } };
+const lsDel = k => { try{ localStorage.removeItem(k);}catch{} };
+function toast(msg,ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),ms); }
+async function busy(txt, fn){ $('#busyTxt').textContent=txt; $('#busy').hidden=false; try{ return await fn(); } finally{ $('#busy').hidden=true; } }
+function autosize(el){ if(el.tagName!=='TEXTAREA') return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
+const qpath = id => `quotes/20${id.slice(0,2)}/${id}.json`;
+
+function toIndexEntry(q){
+  const t=calc(q);
+  return { id:q.id, project:q.project||'', client:q.client||'', contact:q.contact||'', address:q.address||'', phone:q.phone||'',
+    category:q.category||'', status:q.status||'草稿', tags:q.tags||[], quoteDate:q.quoteDate||'', validDate:validDateOf(q),
+    total:t.total, text:(q.items||[]).map(i=>[i.name,i.qty,i.note].join(' ')).join(' ').replace(/\s+/g,' ').slice(0,600),
+    updatedAt:q.updatedAt||'', updatedBy:q.updatedBy||'' };
+}
+
+/* =========================================================
+   儲存層：GitHub 私人倉庫 / 本機
+   ========================================================= */
+function LocalStore(){
+  const P='qt:local:';
+  return {
+    kind:'local',
+    async check(){ return {canWrite:true}; },
+    async getSettings(){ return lsGet(P+'settings',null); },
+    async saveSettings(s){ if(!lsSet(P+'settings',s)) throw new Error('瀏覽器儲存空間不足'); },
+    async getIndex(){ return lsGet(P+'index',[]); },
+    async getQuote(id){ return lsGet(P+'q:'+id,null); },
+    async saveQuote(q,isNew){
+      if(isNew && lsGet(P+'q:'+q.id,null)) throw new Error('EXISTS');
+      lsSet(P+'q:'+q.id,q);
+      const idx=lsGet(P+'index',[]).filter(e=>e.id!==q.id); idx.push(toIndexEntry(q)); lsSet(P+'index',idx); return idx;
+    },
+    async deleteQuote(id){ lsDel(P+'q:'+id); const idx=lsGet(P+'index',[]).filter(e=>e.id!==id); lsSet(P+'index',idx); return idx; }
+  };
+}
+
+function GitHubStore(owner, repo, token){
+  const base=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+  const shas={};
+  const cp = path => '/contents/'+path.split('/').map(encodeURIComponent).join('/');
+  async function api(method,url,body,accept,abs){
+    return fetch((abs?'':base)+url,{method,cache:'no-store',headers:{
+      'Authorization':'Bearer '+token,'Accept':accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',
+      ...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  }
+  async function apiErr(r){
+    let m=''; try{ m=(await r.json()).message||''; }catch{}
+    if(r.status===401) return new Error('權杖無效或已過期（401）');
+    if(r.status===403) return new Error('沒有權限或已達 API 次數上限（403）'+(m?'：'+m:''));
+    if(r.status===404) return new Error('找不到倉庫，或這個權杖沒有被授權存取它（404）');
+    return new Error(`GitHub 錯誤 ${r.status}${m?'：'+m:''}`);
+  }
+  async function getJSON(path){
+    const r=await api('GET',cp(path));
+    if(r.status===404){ delete shas[path]; return null; }
+    if(!r.ok) throw await apiErr(r);
+    const j=await r.json(); shas[path]=j.sha;
+    let text;
+    if(j.encoding==='base64' && j.content) text=b64dec(j.content);
+    else { const r2=await api('GET',cp(path),null,'application/vnd.github.raw+json'); if(!r2.ok) throw await apiErr(r2); text=await r2.text(); }
+    return JSON.parse(text);
+  }
+  async function putJSON(path,data,msg){
+    const body={message:msg,content:b64enc(JSON.stringify(data,null,2))};
+    if(shas[path]) body.sha=shas[path];
+    const r=await api('PUT',cp(path),body);
+    if(r.status===409||r.status===422){ const e=new Error('CONFLICT'); e.conflict=true; throw e; }
+    if(!r.ok) throw await apiErr(r);
+    const j=await r.json(); shas[path]=j.content.sha;
+  }
+  async function delFile(path,msg){
+    if(!shas[path]) await getJSON(path);
+    if(!shas[path]) return;
+    const r=await api('DELETE',cp(path),{message:msg,sha:shas[path]});
+    if(!r.ok && r.status!==404) throw await apiErr(r);
+    delete shas[path];
+  }
+  async function updateIndex(fn,msg){
+    for(let i=0;;i++){
+      const idx=(await getJSON('index.json'))||[];
+      const next=fn(idx);
+      try{ await putJSON('index.json',next,msg); return next; }
+      catch(e){ if(!e.conflict||i>=4) throw e; await sleep(300*(i+1)); }
+    }
+  }
+  return {
+    kind:'github', owner, repo,
+    async check(){
+      const r=await api('GET',''); if(!r.ok) throw await apiErr(r);
+      const j=await r.json();
+      let login='';
+      try{ const u=await api('GET','https://api.github.com/user',null,null,true); if(u.ok) login=(await u.json()).login||''; }catch{}
+      return {canWrite:!!(j.permissions&&j.permissions.push), isPrivate:j.private, fullName:j.full_name, login};
+    },
+    getSettings:()=>getJSON('settings.json'),
+    async saveSettings(s){
+      try{ await putJSON('settings.json',s,'更新設定'); }
+      catch(e){ if(!e.conflict) throw e; await getJSON('settings.json'); await putJSON('settings.json',s,'更新設定'); }
+    },
+    async getIndex(){ return (await getJSON('index.json'))||[]; },
+    getQuote:id=>getJSON(qpath(id)),
+    async saveQuote(q,isNew){
+      const path=qpath(q.id);
+      if(isNew) delete shas[path]; else if(!shas[path]) await getJSON(path);
+      try{ await putJSON(path,q,`${isNew?'新增':'更新'}報價單 ${q.id} ${q.client||''} ${q.project||''}`.trim()); }
+      catch(e){
+        if(e.conflict && isNew) throw new Error('EXISTS');
+        if(e.conflict) throw new Error('這張報價單剛被其他人修改過，請重新開啟後再編輯。');
+        throw e;
+      }
+      return updateIndex(idx=>[...idx.filter(x=>x.id!==q.id), toIndexEntry(q)], `索引更新 ${q.id}`);
+    },
+    async deleteQuote(id){
+      await delFile(qpath(id),`刪除報價單 ${id}`);
+      return updateIndex(idx=>idx.filter(x=>x.id!==id), `索引移除 ${id}`);
+    }
+  };
+}
+
+/* =========================================================
+   狀態
+   ========================================================= */
+let store=null, canWrite=true, me='', settings=clone(DEFAULT_SETTINGS), index=[];
+let cur=null, curIsNew=false, dirty=false, ignoreHash=false;
+
+function mergeSettings(s){
+  const d=clone(DEFAULT_SETTINGS);
+  if(!s) return d;
+  return {...d, ...s, company:{...d.company, ...(s.company||{})}};
+}
+const logoSrc = () => settings.logo || DEFAULT_LOGO;
+
+/* =========================================================
+   登入
+   ========================================================= */
+function showLogin(err){
+  $('#app').hidden=true; $('#login').hidden=false;
+  const c=lsGet('qt:cfg',{});
+  $('#lgOwner').value=c.owner||APP_CONFIG.owner||''; $('#lgRepo').value=c.repo||APP_CONFIG.repo||'';
+  $('#lgToken').value=''; $('#lgErr').textContent=err||'';
+}
+async function connect(cfg){
+  store = cfg.mode==='github' ? GitHubStore(cfg.owner,cfg.repo,cfg.token) : LocalStore();
+  const info=await store.check();
+  canWrite=info.canWrite; me=info.login||'';
+  settings=mergeSettings(await store.getSettings());
+  index=await store.getIndex();
+  $('#login').hidden=true; $('#app').hidden=false;
+  $('#whoTxt').textContent = cfg.mode==='github' ? `${me?me+' · ':''}${info.fullName}${canWrite?'':'（唯讀）'}` : '本機模式';
+  const mb=$('#modebar');
+  if(cfg.mode==='local'){ mb.hidden=false; mb.textContent='本機模式：資料只存在這個瀏覽器，換電腦或清除瀏覽資料就會消失。正式使用請登出後以 GitHub 權杖登入。'; }
+  else if(info.isPrivate===false){ mb.hidden=false; mb.textContent='⚠ 注意：這個資料倉庫是「公開」的，任何人都看得到報價內容。請到 GitHub 把它改成 Private。'; }
+  else if(!canWrite){ mb.hidden=false; mb.textContent='唯讀權限：可以瀏覽、搜尋與下載 PDF，但無法儲存或刪除。'; }
+  else mb.hidden=true;
+  $$('.logo-img').forEach(i=>i.src=logoSrc());
+  route();
+}
+$('#lgGo').onclick=async()=>{
+  const cfg={mode:'github',owner:$('#lgOwner').value.trim(),repo:$('#lgRepo').value.trim(),token:$('#lgToken').value.trim()};
+  if(!cfg.owner||!cfg.repo||!cfg.token){ $('#lgErr').textContent='三個欄位都要填。'; return; }
+  $('#lgErr').textContent='';
+  try{
+    await busy('連線中…',()=>connect(cfg));
+    if($('#lgRemember').checked) lsSet('qt:cfg',cfg); else { lsSet('qt:cfg',{owner:cfg.owner,repo:cfg.repo}); sessionStorage.setItem('qt:tok',JSON.stringify(cfg)); }
+  }catch(e){ store=null; $('#lgErr').textContent=e.message; }
+};
+$('#lgToken').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#lgGo').click(); });
+$$('.topbar nav a').forEach(a=>a.addEventListener('click',e=>{ if(a.getAttribute('href')===location.hash){ e.preventDefault(); if(dirty && !confirm('有尚未儲存的變更，確定離開？')) return; setDirty(false); route(); } }));
+$('#lgLocal').onclick=async()=>{ const cfg={mode:'local'}; lsSet('qt:cfg',cfg); await connect(cfg); };
+$('#btnLogout').onclick=()=>{
+  if(dirty && !confirm('有尚未儲存的變更，確定登出？')) return;
+  const c=lsGet('qt:cfg',{}); lsSet('qt:cfg',{owner:c.owner,repo:c.repo});
+  try{ sessionStorage.removeItem('qt:tok'); }catch{}
+  dirty=false; store=null; location.hash=''; showLogin();
+};
+
+/* =========================================================
+   路由
+   ========================================================= */
+window.addEventListener('hashchange',()=>{
+  if(ignoreHash){ ignoreHash=false; return; }
+  if(dirty && !confirm('有尚未儲存的變更，確定離開？')){ ignoreHash=true; history.back(); return; }
+  dirty=false; route();
+});
+window.addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+
+async function route(){
+  if(!store) return;
+  const h=location.hash.replace(/^#\/?/,'');
+  const [view,arg]=h.split('/');
+  $$('main>section').forEach(s=>s.hidden=true);
+  $$('.topbar nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===(view||'list')));
+  if(view==='new'){ openEditor(newQuote(), true); }
+  else if(view==='edit' && arg){
+    try{
+      const q=await busy('讀取中…',()=>store.getQuote(decodeURIComponent(arg)));
+      if(!q){ toast('找不到這張報價單'); location.hash='#/list'; return; }
+      openEditor(normalizeQuote(q), false);
+    }catch(e){ toast(e.message); }
+  }
+  else if(view==='settings'){ openSettings(); }
+  else { $('#view-list').hidden=false; buildFilterOptions(); renderList(); }
+}
+
+/* =========================================================
+   報價單資料
+   ========================================================= */
+function newQuote(){
+  return {
+    id:'', project:'', client:'', address:'', contact:'', phone:'',
+    quoteDate:todayStr(), validMode:settings.validModeDefault||'30', validDate:'',
+    category:settings.categories[0]||'', status:'草稿', tags:[],
+    items:[{name:'',qty:'',amount:'',note:''}],
+    redNote:settings.redNote||'', taxRate:settings.taxRate,
+    termsTitle:settings.termsTitle, terms:settings.terms.map(t=>({text:t,on:true})),
+    useStamp:!!settings.useStampDefault, createdAt:'', updatedAt:'', createdBy:'', updatedBy:''
+  };
+}
+function normalizeQuote(q){
+  const n={...newQuote(), ...q};
+  n.items=(q.items&&q.items.length?q.items:[{name:'',qty:'',amount:'',note:''}]).map(i=>({name:'',qty:'',amount:'',note:'',...i}));
+  n.terms=(q.terms||[]).map(t=>typeof t==='string'?{text:t,on:true}:{text:t.text||'',on:t.on!==false});
+  n.tags=q.tags||[];
+  return n;
+}
+function nextId(dateStr){
+  const p=(dateStr||todayStr()).slice(2).replace(/-/g,'');
+  const nums=index.filter(e=>e.id.startsWith(p+'-')).map(e=>parseInt(e.id.split('-')[1],10)||0);
+  return `${p}-${pad((nums.length?Math.max(...nums):0)+1)}`;
+}
+
+/* =========================================================
+   列表／檢索
+   ========================================================= */
+function opt(v,t,sel){ return `<option value="${esc(v)}"${sel?' selected':''}>${esc(t)}</option>`; }
+function buildFilterOptions(){
+  const keep = id => $(id).value;
+  const yrs=[...new Set(index.map(e=>(e.quoteDate||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const cats=[...new Set([...settings.categories, ...index.map(e=>e.category).filter(Boolean)])];
+  const y=keep('#fYear'), m=keep('#fMonth'), c=keep('#fCat'), s=keep('#fStatus');
+  $('#fYear').innerHTML=opt('','全部')+yrs.map(v=>opt(v,v+' 年',v===y)).join('');
+  $('#fMonth').innerHTML=opt('','全部')+Array.from({length:12},(_,i)=>pad(i+1)).map(v=>opt(v,Number(v)+' 月',v===m)).join('');
+  $('#fCat').innerHTML=opt('','全部')+cats.map(v=>opt(v,v,v===c)).join('');
+  $('#fStatus').innerHTML=opt('','全部')+opt('_active','有效中（未過期、未作廢）',s==='_active')+opt('_expired','已過期未簽回',s==='_expired')+STATUSES.map(v=>opt(v,v,v===s)).join('');
+}
+function isExpired(e){ return e.validDate && e.validDate<todayStr() && (e.status==='草稿'||e.status==='已送出'); }
+function filtered(){
+  const q=$('#fQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const y=$('#fYear').value, m=$('#fMonth').value, c=$('#fCat').value, s=$('#fStatus').value;
+  let r=index.filter(e=>{
+    if(y && !(e.quoteDate||'').startsWith(y)) return false;
+    if(m && (e.quoteDate||'').slice(5,7)!==m) return false;
+    if(c && e.category!==c) return false;
+    if(s==='_active'){ if(e.status==='作廢'||e.status==='未成交'||isExpired(e)) return false; }
+    else if(s==='_expired'){ if(!isExpired(e)) return false; }
+    else if(s && e.status!==s) return false;
+    if(q.length){
+      const hay=[e.id,e.client,e.project,e.contact,e.phone,e.address,e.category,e.status,(e.tags||[]).join(' '),e.text,String(e.total)].join(' ').toLowerCase();
+      if(!q.every(k=>hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const so=$('#fSort').value;
+  const cmp={
+    'date-desc':(a,b)=>(b.quoteDate+b.id).localeCompare(a.quoteDate+a.id),
+    'date-asc':(a,b)=>(a.quoteDate+a.id).localeCompare(b.quoteDate+b.id),
+    'amt-desc':(a,b)=>b.total-a.total,
+    'client':(a,b)=>a.client.localeCompare(b.client,'zh-Hant')||(b.quoteDate).localeCompare(a.quoteDate),
+    'upd-desc':(a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')
+  }[so];
+  return r.sort(cmp);
+}
+function renderList(){
+  const r=filtered();
+  const valid=r.filter(e=>e.status!=='作廢');
+  const won=r.filter(e=>e.status==='成交'||e.status==='已簽回');
+  $('#stats').innerHTML=`<span>符合 <b>${r.length}</b> 筆</span><span>報價總額 <b>NT$ ${fmt(valid.reduce((s,e)=>s+e.total,0))}</b></span><span>已簽回／成交 <b>${won.length}</b> 筆・<b>NT$ ${fmt(won.reduce((s,e)=>s+e.total,0))}</b></span>`;
+  if(!r.length){ $('#listBody').innerHTML=`<tr><td colspan="8"><div class="empty">${index.length?'沒有符合條件的報價單':'還沒有報價單，按上方「＋ 新增報價」開始。'}</div></td></tr>`; return; }
+  $('#listBody').innerHTML=r.map(e=>`<tr class="row" data-id="${esc(e.id)}">
+    <td class="id">${esc(e.id)}</td>
+    <td style="white-space:nowrap">${fmtDate(e.quoteDate)}</td>
+    <td><div>${esc(e.client)||'<span style="color:#aaa">（未填客戶）</span>'}</div><div class="sub">${esc(e.project)}</div>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</td>
+    <td class="hide-m">${esc(e.category)}</td>
+    <td><span class="badge s-${esc(e.status)}">${esc(e.status)}</span>${isExpired(e)?' <span class="badge expired">已過期</span>':''}</td>
+    <td class="r">${fmt(e.total)}</td>
+    <td class="hide-m" style="white-space:nowrap">${fmtDate(e.validDate)||'—'}</td>
+    <td class="acts"><button class="btn sm" data-act="copy">複製</button> <button class="btn sm" data-act="pdf">PDF</button></td>
+  </tr>`).join('');
+}
+['#fQ','#fYear','#fMonth','#fCat','#fStatus','#fSort'].forEach(id=>$(id).addEventListener('input',renderList));
+$('#listBody').addEventListener('click',async ev=>{
+  const tr=ev.target.closest('tr.row'); if(!tr) return;
+  const id=tr.dataset.id, act=ev.target.dataset.act;
+  if(act==='copy'){ const q=await busy('讀取中…',()=>store.getQuote(id)); if(q){ pendingCopy=normalizeQuote(q); location.hash='#/new'; } }
+  else if(act==='pdf'){ const q=await busy('讀取中…',()=>store.getQuote(id)); if(q) downloadPDF(normalizeQuote(q)); }
+  else location.hash='#/edit/'+encodeURIComponent(id);
+});
+
+/* =========================================================
+   編輯器
+   ========================================================= */
+let pendingCopy=null;
+function copyOf(q){
+  const n=clone(q);
+  Object.assign(n,{id:'',status:'草稿',quoteDate:todayStr(),createdAt:'',updatedAt:'',createdBy:'',updatedBy:''});
+  if(n.validMode==='custom') n.validDate='';
+  return n;
+}
+function openEditor(q, isNew){
+  if(isNew && pendingCopy){ q=copyOf(pendingCopy); pendingCopy=null; }
+  cur=q; curIsNew=isNew; setDirty(false);
+  $('#view-edit').hidden=false;
+  $('#eCat').innerHTML=[...new Set([...settings.categories, q.category].filter(Boolean))].map(v=>opt(v,v,v===q.category)).join('');
+  $('#eStatus').innerHTML=STATUSES.map(v=>opt(v,v,v===q.status)).join('');
+  $('#dlClients').innerHTML=[...new Set(index.map(e=>e.client).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $$('#eForm [data-f]').forEach(el=>{
+    const f=el.dataset.f;
+    if(f==='tagsText') el.value=(q.tags||[]).join(', ');
+    else if(el.type==='checkbox') el.checked=!!q[f];
+    else el.value=q[f]??'';
+  });
+  $$('#validOpts input').forEach(r=>r.checked=(r.value===q.validMode));
+  renderItems(); renderTerms(); syncValid(); syncHead(); refresh();
+  $('#stampHint').textContent = settings.stamps.length ? `已設定 ${settings.stamps.length} 張印章圖。` : '尚未上傳印章圖，可到「設定」上傳。';
+  $$('#eForm textarea').forEach(autosize);
+  window.scrollTo(0,0);
+}
+function syncHead(){
+  $('#eId').textContent = cur.id || `${nextId(cur.quoteDate)}（儲存後確定）`;
+  $('#eSave').disabled=!canWrite; $('#eDel').disabled=!canWrite||curIsNew;
+  $('#eCopy').disabled=curIsNew;
+}
+function setDirty(v){ dirty=v; $('#eDirty').hidden=!v; }
+function syncValid(){
+  $$('#validOpts .chip').forEach(c=>c.classList.toggle('on',c.querySelector('input').checked));
+  const vd=$('#validDate');
+  vd.disabled = cur.validMode!=='custom';
+  vd.value = cur.validMode==='custom' ? (cur.validDate||'') : validDateOf(cur);
+  vd.style.visibility = cur.validMode==='none' ? 'hidden' : 'visible';
+  $('#validTxt').textContent = cur.validMode==='none' ? '估價單上有效日期留白' : (validDateOf(cur)?'印出：'+fmtDate(validDateOf(cur)):'');
+}
+
+$('#eForm').addEventListener('input',ev=>{
+  const el=ev.target; autosize(el);
+  if(el.name==='vm'){ cur.validMode=el.value; if(el.value==='custom' && !cur.validDate) cur.validDate=addDays(cur.quoteDate,30); syncValid(); return change(); }
+  const f=el.dataset.f;
+  if(f){
+    if(f==='tagsText') cur.tags=el.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+    else if(el.type==='checkbox') cur[f]=el.checked;
+    else if(f==='taxRate') cur.taxRate=el.value===''?0:Number(el.value);
+    else cur[f]=el.value;
+    if(f==='quoteDate'||f==='validDate'){ syncValid(); if(curIsNew) syncHead(); }
+    if(f==='client') autofillClient();
+    return change();
+  }
+  const it=el.closest('.item');
+  if(it){ const i=+it.dataset.i, k=el.dataset.k; cur.items[i][k] = k==='amount'?parseNum(el.value):el.value; return change(); }
+  const tm=el.closest('.term');
+  if(tm){ const i=+tm.dataset.i, k=el.dataset.k; if(k==='on'){ cur.terms[i].on=el.checked; tm.classList.toggle('off',!el.checked);} else cur.terms[i].text=el.value; return change(); }
+});
+function autofillClient(){
+  const hit=[...index].sort((a,b)=>(b.quoteDate||'').localeCompare(a.quoteDate||'')).find(e=>e.client===cur.client);
+  if(!hit) return;
+  ['address','contact','phone'].forEach(k=>{ if(!cur[k] && hit[k]){ cur[k]=hit[k]; const el=$(`#eForm [data-f="${k}"]`); if(el) el.value=hit[k]; } });
+}
+function change(){ setDirty(true); refresh(); }
+
+function renderItems(){
+  $('#items').innerHTML=cur.items.map((it,i)=>`<div class="item" data-i="${i}">
+    <div class="item-head"><span class="no">${pad(i+1)}</span><div class="btns">
+      <button class="icon-btn" data-act="up" title="上移">↑</button><button class="icon-btn" data-act="down" title="下移">↓</button><button class="icon-btn" data-act="dup" title="複製此列">⧉</button><button class="icon-btn" data-act="del" title="刪除">✕</button></div></div>
+    <label class="f">項目（可多行）<textarea data-k="name" rows="1">${esc(it.name)}</textarea></label>
+    <div class="grid2">
+      <label class="f">數量（可多行）<textarea data-k="qty" rows="1">${esc(it.qty)}</textarea></label>
+      <label class="f">金額（此項總計，未稅）<input data-k="amount" inputmode="decimal" value="${it.amount===''?'':esc(fmt(it.amount))}"></label>
+    </div>
+    <label class="f">備註（可多行：材質、尺寸、印刷、加工…）<textarea data-k="note" rows="2">${esc(it.note)}</textarea></label>
+  </div>`).join('');
+  $$('#items textarea').forEach(autosize);
+}
+$('#items').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b) return;
+  const i=+b.closest('.item').dataset.i, a=b.dataset.act, L=cur.items;
+  if(a==='up'&&i>0) [L[i-1],L[i]]=[L[i],L[i-1]];
+  else if(a==='down'&&i<L.length-1) [L[i+1],L[i]]=[L[i],L[i+1]];
+  else if(a==='dup') L.splice(i+1,0,clone(L[i]));
+  else if(a==='del'){ if((L[i].name||L[i].note||L[i].amount!=='')&&!confirm(`刪除第 ${pad(i+1)} 項？`)) return; L.splice(i,1); if(!L.length) L.push({name:'',qty:'',amount:'',note:''}); }
+  else return;
+  renderItems(); change();
+});
+$('#items').addEventListener('focusout',ev=>{ if(ev.target.dataset.k==='amount'){ const v=parseNum(ev.target.value); ev.target.value=v===''?'':fmt(v); } });
+$('#addItem').onclick=()=>{ cur.items.push({name:'',qty:'',amount:'',note:''}); renderItems(); change(); const t=$$('#items .item'); t[t.length-1].querySelector('textarea').focus(); };
+
+function renderTerms(){
+  let n=0;
+  $('#terms').innerHTML=cur.terms.map((t,i)=>`<div class="term${t.on?'':' off'}" data-i="${i}">
+    <span class="n">${t.on&&t.text.trim()?(++n)+'.':''}</span>
+    <input type="checkbox" data-k="on"${t.on?' checked':''} title="勾選才會印出">
+    <textarea data-k="text" rows="1">${esc(t.text)}</textarea>
+    <div class="btns"><button class="icon-btn" data-act="up">↑</button><button class="icon-btn" data-act="down">↓</button><button class="icon-btn" data-act="del">✕</button></div>
+  </div>`).join('');
+  $$('#terms textarea').forEach(autosize);
+}
+$('#terms').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b) return;
+  const i=+b.closest('.term').dataset.i, a=b.dataset.act, L=cur.terms;
+  if(a==='up'&&i>0) [L[i-1],L[i]]=[L[i],L[i-1]];
+  else if(a==='down'&&i<L.length-1) [L[i+1],L[i]]=[L[i],L[i+1]];
+  else if(a==='del'){ if(!confirm('刪除這條條款？（只想不印出的話，取消勾選即可）')) return; L.splice(i,1); }
+  else return;
+  renderTerms(); change();
+});
+$('#terms').addEventListener('change',ev=>{ if(ev.target.dataset.k==='on') renderTerms(); });
+$('#addTerm').onclick=()=>{ cur.terms.push({text:'',on:true}); renderTerms(); change(); const t=$$('#terms textarea'); t[t.length-1].focus(); };
+$('#resetTerms').onclick=()=>{ if(!confirm('把這張報價單的條款還原成「設定」裡的預設條款？')) return; cur.terms=settings.terms.map(t=>({text:t,on:true})); cur.termsTitle=settings.termsTitle; $('#eForm [data-f="termsTitle"]').value=cur.termsTitle; renderTerms(); change(); };
+
+let rafId=0;
+function refresh(){
+  const t=calc(cur);
+  $('#tSub').textContent=fmt(t.sub); $('#tTax').textContent=fmt(t.tax); $('#tTotal').textContent='NT$ '+fmt(t.total);
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(()=>{ $('#pvScale').innerHTML=sheetHTML(cur); fitPreview(); });
+}
+function fitPreview(){
+  const wrap=$('#pvWrap'), sc=$('#pvScale'), sh=sc.firstElementChild; if(!sh||wrap.offsetParent===null) return;
+  const w=wrap.clientWidth-32, s=Math.min(1,w/794);
+  sc.style.transform=`scale(${s})`; sc.style.width='794px'; sc.style.height=sh.offsetHeight+'px';
+  wrap.style.height=(sh.offsetHeight*s+32)+'px';
+}
+window.addEventListener('resize',fitPreview);
+
+/* ---------- 儲存／複製／刪除 ---------- */
+$('#eSave').onclick=saveCurrent;
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='s'&&!$('#view-edit').hidden){ e.preventDefault(); saveCurrent(); } });
+async function saveCurrent(){
+  if(!canWrite) return toast('唯讀權限，無法儲存');
+  const q=clone(cur); const now=new Date().toISOString();
+  q.items=q.items.filter(i=>i.name||i.qty||i.note||i.amount!=='');
+  q.updatedAt=now; q.updatedBy=me;
+  try{
+    await busy('儲存中…',async()=>{
+      if(curIsNew){
+        q.createdAt=now; q.createdBy=me;
+        for(let tries=0;;tries++){
+          q.id=nextId(q.quoteDate);
+          try{ index=await store.saveQuote(q,true); break; }
+          catch(e){ if(e.message!=='EXISTS'||tries>5) throw e; index=await store.getIndex(); if(!index.some(x=>x.id===q.id)) index.push({id:q.id}); }
+        }
+      } else index=await store.saveQuote(q,false);
+    });
+    const wasNew=curIsNew;
+    cur=normalizeQuote(q); curIsNew=false; setDirty(false); renderItems(); syncHead();
+    toast(`已儲存 ${q.id}`);
+    if(wasNew){ ignoreHash=true; location.hash='#/edit/'+encodeURIComponent(q.id); }
+  }catch(e){ toast('儲存失敗：'+e.message,5000); }
+}
+$('#eCopy').onclick=()=>{ if(dirty && !confirm('目前的變更尚未儲存，仍要複製？（複製的是畫面上的內容）')) return; pendingCopy=clone(cur); setDirty(false); location.hash='#/new'; };
+$('#eDel').onclick=async()=>{
+  if(!cur.id) return;
+  if(!confirm(`確定刪除報價單 ${cur.id}？\n（GitHub 版本紀錄仍可找回；若只是不再使用，建議把狀態改成「作廢」。）`)) return;
+  try{ index=await busy('刪除中…',()=>store.deleteQuote(cur.id)); setDirty(false); toast('已刪除'); location.hash='#/list'; }
+  catch(e){ toast('刪除失敗：'+e.message,5000); }
+};
+
+/* =========================================================
+   估價單版面
+   ========================================================= */
+function sheetHTML(q, opts={}){
+  const s=settings, c=s.company, t=calc(q), vd=validDateOf(q);
+  const items=(q.items||[]).filter(i=>i.name||i.qty||i.note||i.amount!=='');
+  const terms=(q.terms||[]).filter(x=>x.on && x.text.trim()).map(x=>x.text.replaceAll('{有效日期}', vd?fmtDate(vd):'—'));
+  const coLines=[c.addrEn,c.phone,c.email,c.web].filter(Boolean).join('\n') + (c.addrZh?'\n\n'+c.addrZh:'');
+  const stamps = q.useStamp && s.stamps.length ? s.stamps.map(src=>`<img src="${src}" alt="">`).join('') : '';
+  const rows = items.length ? items.map((it,i)=>`<tr>
+      <td class="c-no">${pad(i+1)}</td><td>${esc(it.name)}</td><td>${esc(it.qty)}</td>
+      <td class="c-amt">${it.amount===''?'':fmt(it.amount)}</td><td>${esc(it.note)}</td></tr>`).join('')
+    : `<tr><td colspan="5" style="color:#bbb;text-align:center">（尚未輸入項目）</td></tr>`;
+  return `<div class="sheet${opts.pdf?' pdf':''}">
+    <img class="sh-logo" src="${logoSrc()}" alt="">
+    <div class="sh-head">
+      <div class="sh-co"><div class="sh-co-en">${esc(c.nameEn)}</div><div class="sh-co-lines">${esc(coLines)}</div></div>
+      <div class="sh-info">
+        <span class="k">專案名稱</span><span class="v">${esc(q.project)}</span>
+        <span class="k">客戶</span><span class="v">${esc(q.client)}</span>
+        <span class="k">地址</span><span class="v">${esc(q.address)}</span>
+        <span class="k">接洽人</span><span class="v">${esc(q.contact)}</span>
+        <span class="k">聯絡電話</span><span class="v">${esc(q.phone)}</span>
+      </div>
+    </div>
+    <div class="sh-vert">${esc(c.nameZh).replace(/\u3000/g,' ')}</div>
+    <div class="sh-titlerow">
+      <div class="sh-title">估價單</div>
+      <div class="sh-dates"><span><b>報價日期</b>${fmtDate(q.quoteDate)}</span><span><b>有效日期</b>${fmtDate(vd)}</span></div>
+    </div>
+    <table class="sh-items">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
+      <thead><tr><th>編號</th><th>項目</th><th>數量</th><th class="c-amt">總計</th><th>備註</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="sh-sum">
+      <div class="sh-red">${esc(q.redNote)}</div>
+      <div class="sh-totals">
+        <div class="r"><span>合計</span><b>${fmt(t.sub)}</b></div>
+        <div class="r"><span>營業稅額${t.rate!==5?` (${t.rate}%)`:''}</span><b>${fmt(t.tax)}</b></div>
+        <div class="r"><span>總計</span><b>${fmt(t.total)}</b></div>
+      </div>
+    </div>
+    <div class="sh-foot">
+      <div class="sh-terms">${terms.length?`<b>${esc(q.termsTitle||'')}</b>${terms.map((x,i)=>`<p>${i+1}.${esc(x)}</p>`).join('')}`:''}</div>
+      <div class="sh-sign">
+        <div>承接公司簽章：</div>
+        <div class="stamps">${stamps}</div>
+        <div class="client">委託公司及經辦人簽章/日期：</div>
+      </div>
+    </div>
+  </div>`;
+}
+const safeName = s => String(s||'').replace(/[\\/:*?"<>|#&'%]/g,'').replace(/\s+/g,' ').trim();
+function pdfName(q){ return [q.id||nextId(q.quoteDate), safeName(q.client), safeName(q.project), '報價'].filter(Boolean).join('_')+'.pdf'; }
+async function imagesReady(el){ await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))); }
+
+async function downloadPDF(q){
+  if(!window.html2pdf){ toast('PDF 元件載入失敗，請改用「列印」→ 另存為 PDF',5000); return; }
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-12000px;top:0;background:#fff';
+  holder.innerHTML=sheetHTML(q,{pdf:true});
+  document.body.appendChild(holder);
+  try{
+    await busy('產生 PDF…',async()=>{
+      await imagesReady(holder); if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+      await html2pdf().set({
+        margin:[5.8,0,3,0], filename:pdfName(q),
+        image:{type:'jpeg',quality:0.96},
+        html2canvas:{scale:2.5,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+        pagebreak:{mode:['css','legacy'],avoid:['tr','.sh-sum','.sh-foot','.sh-head','.sh-titlerow']}
+      }).from(holder.firstElementChild).save();
+    });
+  } finally{ holder.remove(); }
+}
+function printQuote(q){
+  $('#printArea').innerHTML=sheetHTML(q,{pdf:true});
+  const old=document.title; document.title=pdfName(q).replace(/\.pdf$/,'');
+  imagesReady($('#printArea')).then(()=>{ window.print(); document.title=old; });
+}
+$('#ePdf').onclick=()=>downloadPDF(cur);
+$('#ePrint').onclick=()=>printQuote(cur);
+
+/* =========================================================
+   設定
+   ========================================================= */
+let sDraft=null;
+function getPath(o,p){ return p.split('.').reduce((a,k)=>a?.[k],o); }
+function setPath(o,p,v){ const ks=p.split('.'); let t=o; ks.slice(0,-1).forEach(k=>t=t[k]); t[ks.at(-1)]=v; }
+function openSettings(){
+  $('#view-settings').hidden=false;
+  sDraft=clone(settings);
+  sDraft.categoriesText=sDraft.categories.join('\n');
+  sDraft.termsText=sDraft.terms.join('\n');
+  $$('#view-settings [data-s]').forEach(el=>{ const v=getPath(sDraft,el.dataset.s); if(el.type==='checkbox') el.checked=!!v; else el.value=v??''; autosize(el); });
+  renderSetImgs();
+  $('#sSave').disabled=!canWrite;
+  $('#sRepoInfo').innerHTML = store.kind==='github'
+    ? `<h3>資料倉庫</h3><div class="hint">目前連線：<b>${esc(store.owner)}/${esc(store.repo)}</b>${canWrite?'':'（唯讀）'}<br>共 ${index.length} 張報價單。每次儲存都是一次 Git commit，可在 GitHub 的 History 查到誰在何時改了什麼。</div>
+       <div style="margin-top:10px"><button class="btn sm" id="sExport">匯出全部報價（JSON 備份）</button></div>`
+    : `<h3>資料</h3><div class="hint">本機模式，共 ${index.length} 張報價單。</div><div style="margin-top:10px"><button class="btn sm" id="sExport">匯出全部報價（JSON 備份）</button></div>`;
+  $('#sExport').onclick=exportAll;
+}
+function renderSetImgs(){
+  $('#sLogo').src=sDraft.logo||DEFAULT_LOGO;
+  $('#sStamps').innerHTML=sDraft.stamps.map((src,i)=>`<figure><img src="${src}" alt=""><button class="btn sm danger" data-i="${i}">移除</button></figure>`).join('') || '<span class="hint">尚未上傳</span>';
+}
+$('#view-settings').addEventListener('input',ev=>{
+  const el=ev.target, p=el.dataset.s; if(!p) return; autosize(el);
+  setPath(sDraft,p, el.type==='checkbox'?el.checked : el.type==='number'?Number(el.value)||0 : el.value);
+});
+$('#sStamps').addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; sDraft.stamps.splice(+b.dataset.i,1); renderSetImgs(); });
+function fileToDataURL(file,max){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader(); fr.onerror=rej;
+    fr.onload=()=>{ const img=new Image(); img.onerror=rej; img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      res(cv.toDataURL('image/png')); }; img.src=fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+$('#sLogoFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; sDraft.logo=await fileToDataURL(f,600); renderSetImgs(); e.target.value=''; };
+$('#sLogoReset').onclick=()=>{ sDraft.logo=''; renderSetImgs(); };
+$('#sStampFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; if(sDraft.stamps.length>=2){ toast('最多 2 張'); return; } sDraft.stamps.push(await fileToDataURL(f,420)); renderSetImgs(); e.target.value=''; };
+$('#sSave').onclick=async()=>{
+  const s=clone(sDraft);
+  s.categories=s.categoriesText.split('\n').map(x=>x.trim()).filter(Boolean);
+  s.terms=s.termsText.split('\n').map(x=>x.trim()).filter(Boolean);
+  delete s.categoriesText; delete s.termsText;
+  try{ await busy('儲存設定…',()=>store.saveSettings(s)); settings=mergeSettings(s); $$('.logo-img').forEach(i=>i.src=logoSrc()); toast('設定已儲存'); }
+  catch(e){ toast('儲存失敗：'+e.message,5000); }
+};
+async function exportAll(){
+  const all=await busy('匯出中…',async()=>{ const out=[]; for(const e of index){ out.push(await store.getQuote(e.id)); } return out; });
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),settings,quotes:all},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`估價單備份_${todayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* =========================================================
+   啟動
+   ========================================================= */
+(async function boot(){
+  $$('.logo-img').forEach(i=>i.src=DEFAULT_LOGO);
+  let cfg=lsGet('qt:cfg',null);
+  try{ const t=JSON.parse(sessionStorage.getItem('qt:tok')||'null'); if(t) cfg=t; }catch{}
+  if(cfg && (cfg.mode==='local' || (cfg.mode==='github' && cfg.token))){
+    try{ await busy('連線中…',()=>connect(cfg)); return; }
+    catch(e){ showLogin('自動登入失敗：'+e.message); return; }
+  }
+  showLogin();
+})();
+</script>
+</body>
+</html>

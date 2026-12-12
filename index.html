@@ -322,7 +322,7 @@ table.sh-items tbody tr:last-child td{border-bottom:2.5px solid #1a1a1a}
               <button class="btn sm" id="addTerm">＋ 新增條款</button>
               <button class="btn sm" id="resetTerms">還原預設</button></h3>
             <label class="f">條款標題<input data-f="termsTitle"></label>
-            <div class="hint" style="margin:-4px 0 10px">勾選的條款才會印出，編號自動重排。可在文字中寫 <code>{有效日期}</code>，會自動帶入上方的有效日期。</div>
+            <div class="hint" style="margin:-4px 0 10px">勾選的條款才會印出，編號自動重排。文字中的 <code>{有效期限}</code> 會印成「有效期限至 2026.12.30 止」（有效日期選空白時印成「自報價日期起一個月內有效」）；<code>{有效日期}</code> 只印日期。</div>
             <div id="terms"></div>
           </div>
 
@@ -398,13 +398,13 @@ const APP_CONFIG = { owner: 'anglebrand', repo: 'quotes-data' };
 const DEFAULT_LOGO = 'data:image/png;base64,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';
 const STATUSES = ['草稿','已送出','已簽回','成交','未成交','作廢'];
 const DEFAULT_TERMS = [
-  '本估價單報價日期後一個月內有效，逾期須另行估價。若內容有所調整，則本公司將另外告知並傳送新估價單，不得於甲方未知及同意情況下，任意修改內容。',
-  '本報價不含有關插畫、文案、翻譯、商標權登記費、模特兒、印刷、指定使用道具等......製作物直接費用，如有需求，依需求另行估價，經甲方同意後由甲方負擔。',
-  '本公司承接此專案設計內容中，不得違反著作權法，若有違反著作權之爭議，致甲方受有損害，本公司需賠償甲方所有損害，並且相關法律責任由本公司負責。甲方亦需確認提供並同意本公司使用之素材無版權問題，若有違反著作權之爭議，本公司不負任何相關法律責任。',
-  '專案結案後，甲方即取得此專案之著作財產權，本公司仍保有著作人格權。',
-  '甲方應於稿件每次校對完畢後，於稿件上簽名或回傳E-MAIL確認並註明修改內容，本公司將依甲方最後確認稿件完稿，完稿交付後不負錯誤之責任。如需修改稿件，應以三次修改為上限(細節或內容錯誤除外)，如超過修改次數，本公司將酌收修改費用。',
-  '甲方應簽回後確認執行製作，若簽回後終止合約甲方仍需支付總金額30%費用。若於第一次設計提案後終止合約則甲方需支付總額60%費用。若設計已進入完稿階段終止合約則甲方仍需支付全案100%費用。',
-  '本估價單經雙方簽章後，即表示雙方認同上列各項條款，日後不得藉故修改或違約。若經雙方同意修改內容，則不在此限內。'
+  '本估價單{有效期限}，逾期須另行估價。如內容有所調整，本公司將另行通知並提供新估價單；未經甲方知悉及同意，不得任意修改內容。',
+  '本報價不含插畫、文案、翻譯、商標權登記費、模特兒、印刷及指定使用道具等製作物直接費用。如有需求，將另行估價，經甲方同意後由甲方負擔。',
+  '本公司承接本專案之設計內容不得違反著作權法；如因此發生著作權爭議致甲方受有損害，本公司應賠償甲方所有損害，並負相關法律責任。甲方應確認其提供並同意本公司使用之素材無版權問題；如因該素材發生著作權爭議，本公司不負任何法律責任。',
+  '專案結案後，甲方即取得本專案之著作財產權，本公司仍保有著作人格權。',
+  '甲方應於每次校對稿件後，於稿件上簽名或以E-MAIL回覆確認，並註明修改內容。本公司將依甲方最後確認之稿件完稿，完稿交付後不負錯誤之責。稿件修改以三次為上限（細節或內容錯誤除外），超過次數將酌收修改費用。',
+  '甲方應於簽回後確認執行製作。簽回後終止合約者，甲方仍須支付總金額30%之費用；於第一次設計提案後終止合約者，須支付總金額60%之費用；設計已進入完稿階段始終止合約者，須支付全案100%之費用。',
+  '本估價單經雙方簽章後，即表示雙方同意上列各項條款，日後不得藉故修改或違約；經雙方同意修改者，不在此限。'
 ];
 const DEFAULT_SETTINGS = {
   company:{
@@ -906,7 +906,7 @@ $('#eDel').onclick=async()=>{
 function sheetHTML(q, opts={}){
   const s=settings, c=s.company, t=calc(q), vd=validDateOf(q);
   const items=(q.items||[]).filter(i=>i.name||i.qty||i.note||i.amount!=='');
-  const terms=(q.terms||[]).filter(x=>x.on && x.text.trim()).map(x=>x.text.replaceAll('{有效日期}', vd?fmtDate(vd):'—'));
+  const terms=(q.terms||[]).filter(x=>x.on && x.text.trim()).map(x=>x.text.replaceAll('{有效期限}', vd?`有效期限至${fmtDate(vd)}止`:'自報價日期起一個月內有效').replaceAll('{有效日期}', vd?fmtDate(vd):'—'));
   const coLines=[c.addrEn,c.phone,c.email,c.web].filter(Boolean).join('\n') + (c.addrZh?'\n\n'+c.addrZh:'');
   const stamps = q.useStamp && s.stamps.length ? s.stamps.map(src=>`<img src="${src}" alt="">`).join('') : '';
   const rows = items.length ? items.map((it,i)=>`<tr>

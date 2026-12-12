@@ -138,11 +138,12 @@ table.list .acts{white-space:nowrap;text-align:right}
 }
 
 /* ---------- 估價單本體（預覽／PDF／列印共用）：依原稿 A4 比例排版 ---------- */
-.sheet{position:relative;width:794px;min-height:1123px;padding:22px 21px 14px 39px;background:#fff;color:#1a1a1a;
+.sheet{position:relative;display:flow-root;width:794px;min-height:1123px;padding:22px 21px 14px 39px;background:#fff;color:#1a1a1a;
   font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:12px;line-height:1.5}
 .sheet.pdf{min-height:0;padding-top:0;padding-bottom:0}
-.sh-logo{height:48px;display:block}
-.sh-head{display:flex;margin-top:33px;min-height:120px}
+.sheet.pdf .sh-vert{top:76px}
+.sh-logo{height:48px;display:block;margin-top:19px}
+.sh-head{display:flex;margin-top:14px;min-height:120px}
 .sh-co{width:338px;flex:0 0 338px}
 .sh-co-en{font-weight:700;font-size:11.6px;letter-spacing:.01em;white-space:pre;margin-bottom:9px;line-height:1}
 .sh-co-lines{font-size:8.6px;line-height:14.7px;color:#333;white-space:pre-wrap;letter-spacing:.02em}

@@ -1044,7 +1044,7 @@ function renderList(){
   const valid=r.filter(e=>e.status!=='作廢');
   const won=r.filter(e=>BILL_STAGE.includes(e.status));
   const recvT=won.reduce((s,e)=>s+eRecv(e),0), paidT=won.reduce((s,e)=>s+(e.paid||0),0);
-  $('#stats').innerHTML=`<span>符合 <b>${r.length}</b> 筆</span><span>報價總額 <b>NT$ ${fmt(valid.reduce((s,e)=>s+e.total,0))}</b></span><span>簽回以後 <b>${won.length}</b> 筆</span><span>應收 <b>NT$ ${fmt(recvT)}</b></span><span>已收 <b style="color:var(--ok)">NT$ ${fmt(paidT)}</b></span><span>未收 <b style="color:#9a5f57">NT$ ${fmt(Math.max(0,recvT-paidT))}</b></span><span style="margin-left:auto"><button class="btn sm" id="csvBtn">匯出 Excel（CSV）</button></span>`;
+  $('#stats').innerHTML=`<span>符合 <b>${r.length}</b> 筆</span><span>報價總額 <b>NT$ ${fmt(valid.reduce((s,e)=>s+e.total,0))}</b></span><span>簽回以後 <b>${won.length}</b> 筆</span><span>應收 <b>NT$ ${fmt(recvT)}</b></span><span>已收 <b style="color:var(--ok)">NT$ ${fmt(paidT)}</b></span><span>未收 <b style="color:#9a5f57">NT$ ${fmt(Math.max(0,recvT-paidT))}</b></span><span style="margin-left:auto"><button class="btn sm" id="csvBtn">匯出 Excel（CSV）</button> <button class="btn sm" id="impBtn"${canWrite?'':' disabled'}>匯入舊單（JSON）</button><input type="file" id="impFile" accept=".json,application/json" hidden></span>`;
   if(!r.length){ $('#listBody').innerHTML=`<tr><td colspan="9"><div class="empty">${index.length?'沒有符合條件的報價單':'還沒有報價單，按上方「＋ 新增報價」開始。'}</div></td></tr>`; return; }
   $('#listBody').innerHTML=r.map(e=>`<tr class="row" data-id="${esc(e.id)}">
     <td class="id">${esc(e.id)}</td>
@@ -1059,7 +1059,28 @@ function renderList(){
   </tr>`).join('');
 }
 ['#fQ','#fYear','#fMonth','#fCat','#fStatus','#fBill','#fSort'].forEach(id=>$(id).addEventListener('input',renderList));
-$('#stats').addEventListener('click',ev=>{ if(ev.target.id==='csvBtn') exportCSV(); });
+$('#stats').addEventListener('click',ev=>{ if(ev.target.id==='csvBtn') exportCSV(); if(ev.target.id==='impBtn') $('#impFile').click(); });
+$('#stats').addEventListener('change',async ev=>{
+  if(ev.target.id!=='impFile') return;
+  const f=ev.target.files[0]; ev.target.value=''; if(!f||!canWrite) return;
+  let arr; try{ const j=JSON.parse(await f.text()); arr=Array.isArray(j)?j:(j.quotes||[]); if(!arr.length) throw 0; }catch{ return toast('檔案格式不對，找不到報價單資料',4000); }
+  const have=new Set(index.map(e=>e.id));
+  const list=arr.map(q=>normalizeQuote(q)), dup=list.filter(q=>q.id&&have.has(q.id));
+  const msg=`準備匯入 ${list.length-dup.length} 筆報價單：\n`+list.filter(q=>!dup.includes(q)).map(q=>`${q.id||'(自動編號)'}　${q.client}　${q.project}　NT$ ${fmt(calc(q).total)}`).join('\n')+(dup.length?`\n\n以下單號已存在，將略過：${dup.map(q=>q.id).join('、')}`:'')+'\n\n確定匯入？';
+  if(list.length===dup.length) return toast('單號都已存在，沒有可匯入的資料',4000);
+  if(!confirm(msg)) return;
+  let ok=0; const now=new Date().toISOString();
+  try{
+    await busy('匯入中…',async()=>{
+      for(const q of list){ if(dup.includes(q)) continue;
+        q.createdAt=q.createdAt||now; q.createdBy=q.createdBy||me; q.updatedAt=now; q.updatedBy=me;
+        if(!q.id) q.id=nextId(q.quoteDate);
+        index=await store.saveQuote(q,true); ok++; }
+    });
+    toast(`已匯入 ${ok} 筆`,4000);
+  }catch(e){ toast(`匯入中斷（已匯入 ${ok} 筆）：`+e.message,6000); }
+  renderList();
+});
 $('#listBody').addEventListener('click',async ev=>{
   if(ev.target.closest('select,input')) return;
   const tr=ev.target.closest('tr.row'); if(!tr) return;
